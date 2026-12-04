@@ -784,17 +784,86 @@ function db() {
 }
 async function store(mode, name = STORE) { return (await db()).transaction(name, mode).objectStore(name); }
 const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const dbAll = async () => req((await store('readonly')).getAll());
-const dbPut = async e => req((await store('readwrite')).put(e));
-const dbDel = async id => req((await store('readwrite')).delete(id));
+// Browser storage (IndexedDB). Used when the page isn't served by the LifeLog server, e.g. on GitHub Pages.
+const idb = {
+  all: async (name = STORE) => req((await store('readonly', name)).getAll()),
+  get: async (id, name) => req((await store('readonly', name)).get(id)),
+  put: async (v, name = STORE) => req((await store('readwrite', name)).put(v)),
+  del: async (id, name = STORE) => req((await store('readwrite', name)).delete(id)),
+};
+
+/* ---------- Server storage (server/app.py: SQLite + a files folder) ---------- */
+let API = false; // set by useServer() at start-up when the LifeLog server answers
+async function useServer() {
+  if (location.protocol === 'file:') return false;
+  try {
+    const r = await fetch('api/health', { cache: 'no-store' });
+    API = r.ok && (await r.json()).app === 'lifelog';
+  } catch { API = false; }
+  return API;
+}
+async function api(path, opts = {}) {
+  const r = await fetch('api/' + path, opts);
+  if (opts.allow404 && r.status === 404) return undefined;
+  if (!r.ok) {
+    let msg = `Server error ${r.status}`;
+    try { msg = (await r.json()).detail || msg; } catch { /* not JSON */ }
+    throw new Error(msg);
+  }
+  return r.status === 204 || r.status === 201 ? null : r.json();
+}
+const sendJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const fileURL = id => 'api/files/' + encodeURIComponent(id);
+// Uploads attachments that still carry their bytes, then drops the bytes: the entry itself only keeps file details.
+async function uploadFiles(e) {
+  for (const a of e.attachments || []) {
+    if (!a.blob) continue;
+    await api('files/' + encodeURIComponent(a.id), {
+      method: 'PUT', body: a.blob,
+      headers: { 'Content-Type': a.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(a.name || 'file') },
+    });
+    delete a.blob;
+  }
+  return e;
+}
+async function fileBlob(a) {
+  if (a.blob || !API) return a.blob;
+  const r = await fetch(fileURL(a.id));
+  if (!r.ok) throw new Error(`Could not read ${a.name} from the server`);
+  return r.blob();
+}
+
+// Journal entries: { id, date, time, title, body, html, mood, attachments: [{ id, name, type, size, blob? }], created, updated }
+const dbAll = () => (API ? api('entries') : idb.all());
+const dbPut = async e => (API ? sendJSON('entries/' + encodeURIComponent(e.id), 'PUT', await uploadFiles(e)) : idb.put(e));
+const dbDel = id => (API ? api('entries/' + encodeURIComponent(id), { method: 'DELETE' }) : idb.del(id));
 // Planner items: { id, kind: 'event'|'task', title, date, start 'HH:MM'|'', end, color, notes, done }
-const planAll = async () => req((await store('readonly', PLANS)).getAll());
-const planPut = async p => req((await store('readwrite', PLANS)).put(p));
-const planDel = async id => req((await store('readwrite', PLANS)).delete(id));
+const planAll = () => (API ? api('plans') : idb.all(PLANS));
+const planPut = p => (API ? sendJSON('plans/' + encodeURIComponent(p.id), 'PUT', p) : idb.put(p, PLANS));
+const planDel = id => (API ? api('plans/' + encodeURIComponent(id), { method: 'DELETE' }) : idb.del(id, PLANS));
 // Habit months: { id: 'YYYY-MM', habits: [{ id, name, goal, days: { '1': true, … } }], weekly: [[{ id, text, done }] × 5], notes }
-const habitGet = async id => req((await store('readonly', HABITS)).get(id));
-const habitAll = async () => req((await store('readonly', HABITS)).getAll());
-const habitPut = async d => req((await store('readwrite', HABITS)).put(d));
+const habitGet = id => (API ? api('habits/' + id, { allow404: true }) : idb.get(id, HABITS));
+const habitAll = () => (API ? api('habits') : idb.all(HABITS));
+const habitPut = d => (API ? sendJSON('habits/' + d.id, 'PUT', d) : idb.put(d, HABITS));
+
+// Offers to copy what this browser has stored into the database, the first time the server is used.
+async function importBrowserData() {
+  if (!API || lsGet('journal-imported') || !('indexedDB' in window)) return;
+  try {
+    if ((await dbAll()).length || (await planAll()).length || (await habitAll()).length) { lsSet('journal-imported', 'server-not-empty'); return; }
+    const [e, p, h] = await Promise.all([idb.all(), idb.all(PLANS), idb.all(HABITS)]);
+    if (!e.length && !p.length && !h.length) return;
+    if (!confirm(`This browser has ${e.length} journal entr${e.length === 1 ? 'y' : 'ies'}, ${p.length} planner item${p.length === 1 ? '' : 's'} and ${h.length} month${h.length === 1 ? '' : 's'} of habits saved in it.\n\nCopy them into the LifeLog database? The browser copy is left as it is.`)) {
+      lsSet('journal-imported', 'declined'); return;
+    }
+    toast('Copying to the database…');
+    for (const x of e) await dbPut(x);
+    for (const x of p) await planPut(x);
+    for (const x of h) await habitPut(x);
+    lsSet('journal-imported', String(Date.now()));
+    toast(`Copied ${e.length} entries, ${p.length} planner items and ${h.length} habit months to the database`);
+  } catch (err) { console.error(err); toast('Could not copy everything: ' + err.message); }
+}
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -851,7 +920,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 const urls = new Map(), attById = new Map();
 function urlFor(a) {
   attById.set(a.id, a);
-  if (!urls.has(a.id)) urls.set(a.id, URL.createObjectURL(a.blob));
+  if (!urls.has(a.id)) urls.set(a.id, a.blob ? URL.createObjectURL(a.blob) : fileURL(a.id));
   return urls.get(a.id);
 }
 
@@ -2141,6 +2210,14 @@ document.addEventListener('keydown', e => {
 });
 
 async function updateStorage() {
+  if (API) {
+    try {
+      const s = await api('stats');
+      $('#storage').textContent = `${fmtSize(s.bytes)} in the LifeLog database`;
+      $('#storage').title = s.data_dir;
+    } catch { $('#storage').textContent = 'Database not reachable'; }
+    return;
+  }
   try {
     const { usage, quota } = await navigator.storage.estimate();
     $('#storage').textContent = `${fmtSize(usage || 0)} used of ${fmtSize(quota || 0)}`;
@@ -2184,7 +2261,7 @@ async function backup() {
       ...e,
       attachments: e.attachments.map(a => {
         const path = `files/${e.date}/${a.id}-${safeName(a.name)}`;
-        zip.file(path, a.blob, { compression: 'STORE' }); // media is already compressed
+        zip.file(path, fileBlob(a), { compression: 'STORE' }); // media is already compressed; JSZip waits for the download
         return { id: a.id, name: a.name, type: a.type, size: a.size, path };
       }),
     }));
@@ -2268,7 +2345,7 @@ async function restore(file) {
     plans = await planAll();
     for (const h of validHabits) await habitPut(h);
     if (view === 'habits') await loadHabitMonth(hbMonth);
-    urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); attById.clear();
+    urls.forEach(u => u.startsWith('blob:') && URL.revokeObjectURL(u)); urls.clear(); attById.clear();
     entries = await dbAll();
     render(); updateStorage(); updateBackupInfo();
     toast(`Restored ${valid.length} entr${valid.length === 1 ? 'y' : 'ies'}${missing ? ` · ${missing} attachment(s) missing from the backup` : ''}`);
@@ -2318,8 +2395,10 @@ async function runDemo() {
 }
 
 (async function init() {
+  await useServer();
+  await importBrowserData();
   try { entries = await dbAll(); plans = await planAll(); }
-  catch (err) { toast('Could not open local storage'); console.error(err); }
+  catch (err) { toast(API ? 'Could not load from the LifeLog server' : 'Could not open local storage'); console.error(err); }
   await runDemo();
   if (['day', 'workweek', 'week'].includes(lsGet('journal-planmode'))) planMode = lsGet('journal-planmode');
   render();

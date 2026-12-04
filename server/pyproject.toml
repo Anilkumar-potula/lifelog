@@ -1,0 +1,9 @@
+[project]
+name = "lifelog-server"
+version = "0.1.0"
+description = "Local backend for LifeLog: SQLite for entries, plans and habits, plus a folder for attachments"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]

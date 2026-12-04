@@ -1,3 +1,8 @@
 .DS_Store
 # Local Claude Code preview settings
 .claude/
+
+# LifeLog server: its database and uploaded files, and the Python environment
+data/
+server/.venv/
+__pycache__/

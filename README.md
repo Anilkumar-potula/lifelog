@@ -2,7 +2,7 @@
 
 # LifeLog
 
-A private, offline-first journal, planner, task list and habit tracker in a single web page. Everything is stored in your own browser. There is no server and no account, and nothing leaves your device unless you export a backup.
+A private journal, planner, task list and habit tracker in a single web page. Run the small local server and everything is saved to a SQLite database on your computer; or open the page on its own and it keeps everything in your browser. There is no account, and nothing leaves your computer unless you export a backup.
 
 ![LifeLog planner: a week of colour-coded events, all-day birthdays and anniversaries, and the day's tasks](docs/screenshots/planner.png)
 
@@ -45,19 +45,33 @@ The screenshots use sample data.
 
 ## Run it
 
-LifeLog is plain HTML, CSS and JavaScript with no build step. Serve the folder with any static web server, for example:
+LifeLog is plain HTML, CSS and JavaScript with no build step. It can store your data in two ways.
+
+### With the LifeLog server (recommended)
+
+The server in [`server/`](server/app.py) saves everything to a SQLite database, and photos, videos and files to a folder, so your data no longer lives only in the browser. It needs [uv](https://docs.astral.sh/uv/), which installs Python and the dependencies the first time:
 
 ```bash
-python3 -m http.server 8765
+cd server && uv run app.py
 ```
 
-Then open <http://localhost:8765>.
+Then open <http://localhost:8765>. Each change is saved to `data/lifelog.db`, and attachments go to `data/files/`. Set `LIFELOG_DATA` to keep them somewhere else, or `LIFELOG_PORT` to use another port. API docs are at <http://localhost:8765/api/docs>.
 
-Data is stored per browser and per address (IndexedDB). Use **Backup** to move it between browsers or devices.
+The first time the app talks to the server, it offers to copy anything already saved in that browser into the database. The server only listens on this computer and has no sign-in, so don't expose it to a network as it is.
+
+### In the browser only
+
+Without the server, for example on GitHub Pages, LifeLog keeps everything in the browser (IndexedDB). Serve the folder with any static web server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Data stored this way is per browser and per address. Use **Backup** to move it between browsers or devices.
 
 ### Demo data
 
-Open <http://localhost:8765/?demo> to add sample journal entries for September and November, and <http://localhost:8765/?demo=clear> to remove them. Demo entries never touch your own entries.
+Add `?demo` to the address (for example <http://localhost:8765/?demo>) to add sample journal entries for September and November, and `?demo=clear` to remove them. Demo entries never touch your own entries.
 
 ## Files
 
@@ -67,6 +81,7 @@ Open <http://localhost:8765/?demo> to add sample journal entries for September a
 | `demo.js` | Sample-data generator, loaded only with `?demo` |
 | `icon.svg`, `apple-touch-icon.png`, `icon-512.png` | App icons |
 | `manifest.webmanifest` | Name and icons used when the app is installed |
+| `server/app.py` | The FastAPI server: SQLite storage, attachments and the API |
 | `docs/screenshots/` | The images in this README |
 
 Backups use [JSZip](https://stuk.github.io/jszip/), loaded from a CDN only when you back up or restore.
