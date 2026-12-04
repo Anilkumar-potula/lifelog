@@ -52,10 +52,10 @@ LifeLog is plain HTML, CSS and JavaScript with no build step. It can store your 
 The server in [`server/`](server/app.py) saves everything to a SQLite database, and photos, videos and files to a folder, so your data no longer lives only in the browser. It needs [uv](https://docs.astral.sh/uv/), which installs Python and the dependencies the first time:
 
 ```bash
-cd server && uv run app.py
+./startApp.sh
 ```
 
-Then open <http://localhost:8765>. Each change is saved to `data/lifelog.db`, and attachments go to `data/files/`. Set `LIFELOG_DATA` to keep them somewhere else, or `LIFELOG_PORT` to use another port. API docs are at <http://localhost:8765/api/docs>.
+This starts the server and opens <http://localhost:8765> in your browser. Press Ctrl+C to stop it. If LifeLog is already running, the script just opens it. You can also start the server yourself with `cd server && uv run app.py`. Each change is saved to `data/lifelog.db`, and attachments go to `data/files/`. Set `LIFELOG_DATA` to keep them somewhere else, or `LIFELOG_PORT` to use another port. API docs are at <http://localhost:8765/api/docs>.
 
 The first time the app talks to the server, it offers to copy anything already saved in that browser into the database. The server only listens on this computer and has no sign-in, so don't expose it to a network as it is.
 
@@ -81,6 +81,7 @@ Add `?demo` to the address (for example <http://localhost:8765/?demo>) to add sa
 | `demo.js` | Sample-data generator, loaded only with `?demo` |
 | `icon.svg`, `apple-touch-icon.png`, `icon-512.png` | App icons |
 | `manifest.webmanifest` | Name and icons used when the app is installed |
+| `startApp.sh` | Starts the server and opens the app |
 | `server/app.py` | The FastAPI server: SQLite storage, attachments and the API |
 | `docs/screenshots/` | The images in this README |
 
