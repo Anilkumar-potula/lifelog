@@ -260,6 +260,45 @@ input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--acc
 .up-item.soon .when { color: var(--accent); font-weight: 600; }
 .up-empty { font-size: 13px; color: var(--muted); padding: 4px 2px; }
 .up-empty button { margin-top: 8px; font-size: 13px; padding: 5px 10px; }
+
+/* Tags: chips, the tag input in the dialogs, the Tags card and search results */
+.tag { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.6; padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; cursor: pointer; }
+.tag::before { content: "#"; opacity: .6; }
+.tag:hover { filter: brightness(.95); text-decoration: underline; }
+.tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.tile-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: 100%; max-height: 38px; overflow: hidden; margin-top: -2px; }
+.tile-tags .tag { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.task-item .tags { margin-left: 2px; }
+.tags-in { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: text; }
+.tags-in:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tags-in .chip { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; padding: 1px 4px 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tags-in .chip::before { content: "#"; opacity: .6; }
+.tags-in .chip button { border: none; background: none; padding: 0 4px; font-size: 14px; line-height: 1; color: inherit; opacity: .7; cursor: pointer; }
+.tags-in .chip button:hover { opacity: 1; }
+.tags-in input { flex: 1; min-width: 120px; border: none !important; box-shadow: none !important; padding: 3px 2px !important; background: transparent; font-size: 14px; outline: none; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-cloud .tg { display: inline-flex; align-items: center; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12.5px; }
+.tag-cloud .tg.on { border-color: var(--accent); background: var(--accent-soft); }
+.tag-cloud .tg > button { border: none; background: none; padding: 3px 4px 3px 10px; color: var(--ink); font-size: 12.5px; }
+.tag-cloud .tg > button::before { content: "#"; color: var(--muted); }
+.tag-cloud .tg small { color: var(--muted); margin-left: 4px; }
+.tag-cloud .tg .tg-edit { padding: 3px 8px 3px 2px; color: var(--muted); font-size: 12px; opacity: 0; }
+.tag-cloud .tg .tg-edit::before { content: none; }
+.tag-cloud .tg:hover .tg-edit, .tag-cloud .tg .tg-edit:focus-visible { opacity: 1; }
+@media (hover: none) { .tag-cloud .tg .tg-edit { opacity: 1; } }
+.tag-more { margin-top: 8px; font-size: 12.5px; padding: 3px 10px; }
+.sr-sec { margin: 6px 0 22px; }
+.sr-sec h3 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; }
+.sr-sec h3 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.sr-tiles { display: flex; flex-wrap: wrap; gap: 14px; }
+.sr-tiles .tile-date { font-size: 11px; color: var(--muted); margin-top: -4px; }
+.sr-list { display: flex; flex-direction: column; gap: 6px; max-width: 680px; }
+.sr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.sr-row .sw { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--c, var(--accent)); }
+.sr-row .sd { font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 92px; }
+.sr-row .tt { flex: 1; min-width: 0; cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
+.sr-row.done .tt { text-decoration: line-through; color: var(--muted); }
+.sr-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--c, var(--accent)); flex-shrink: 0; }
 .up-more { font-size: 12px; color: var(--muted); padding: 6px 6px 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
 
@@ -532,7 +571,7 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
 <body>
 <header class="topbar">
   <div class="brand"><img src="icon.svg" alt="" width="32" height="32"><h1>Life<span>Log</span></h1></div>
-  <input id="search" type="search" placeholder="Search entries, files…" aria-label="Search entries">
+  <input id="search" type="search" placeholder="Search everything, or #tag…" aria-label="Search entries, events and tasks">
   <button id="backupBtn" class="ghost" title="Download every entry and attachment as a .zip file" aria-label="Backup">⬇<span class="lbl"> Backup</span></button>
   <button id="restoreBtn" class="ghost" title="Restore entries from a backup .zip file" aria-label="Restore">⬆<span class="lbl"> Restore</span></button>
   <input type="file" id="restoreInput" accept=".zip,application/zip" hidden>
@@ -563,6 +602,10 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
   <section class="card up" aria-labelledby="upTitle">
     <div class="up-head"><h2 id="upTitle">Birthdays &amp; anniversaries</h2><button id="upAdd" class="icon ghost" aria-label="Add a birthday or anniversary" title="Add a birthday or anniversary">+</button></div>
     <ul id="upList" class="up-list"></ul>
+  </section>
+  <section class="card" aria-labelledby="tagTitle">
+    <div class="up-head"><h2 id="tagTitle">Tags</h2></div>
+    <div id="tagCloud"></div>
   </section>
   <!-- Add more left-column widgets here as <section class="card">…</section> -->
   </aside>
@@ -662,7 +705,7 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
       </div>
       <aside class="pl-tasks" aria-label="Tasks">
         <div><h3>Tasks</h3><div class="sub" id="tkLabel"></div></div>
-        <form id="tkForm"><input type="text" id="tkInput" placeholder="Add a task, press Enter" aria-label="New task"></form>
+        <form id="tkForm"><input type="text" id="tkInput" placeholder="Add a task, press Enter (#tags work)" aria-label="New task"></form>
         <ul class="task-list" id="tkList"></ul>
         <div class="sub" id="tkCount"></div>
         <div class="hint">Drag a task onto the grid to give it a time; drag it back here to unschedule.</div>
@@ -700,6 +743,7 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
          data-placeholder="What's on your mind today? Drop or paste photos right into the text."></div>
     <div class="hint">Photos and videos go right where your cursor is. Click a photo and press Delete to remove it.</div>
     <div id="attGrid" class="att-grid"></div>
+    <div class="tags-in" id="fTags"><input type="text" list="tagOptions" placeholder="Add tags — or type #words in the text" aria-label="Tags" autocomplete="off"></div>
     <div class="ed-foot">
       <button type="button" id="delBtn" class="danger">Delete</button>
       <span class="spacer"></span>
@@ -745,6 +789,7 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
     <div class="row" id="pColorRow"><span class="lbl">Colour</span><div class="swatches" id="pColors"></div></div>
     <label class="chk-row" id="pDoneWrap"><input type="checkbox" id="pDone"> Completed</label>
     <textarea id="pNotes" rows="3" placeholder="Notes"></textarea>
+    <div class="tags-in" id="pTags"><input type="text" list="tagOptions" placeholder="Add tags" aria-label="Tags" autocomplete="off"></div>
     <div class="ed-foot">
       <button type="button" id="pDel" class="danger">Delete</button>
       <button type="button" id="pDelOne" class="danger">Delete this day only</button>
@@ -754,6 +799,8 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
     </div>
   </form>
 </dialog>
+
+<datalist id="tagOptions"></datalist>
 
 <dialog id="viewer">
   <div class="vw-body" id="vwBody"></div>
@@ -882,6 +929,58 @@ const isVid = a => a.type.startsWith('video/');
 const isMedia = a => isImg(a) || isVid(a);
 const attMap = list => new Map(list.map(a => [a.id, a]));
 
+/* ---------- Tags ----------
+   Every journal entry, event and task can carry `tags`: lowercase words like ["work", "family"].
+   In a journal entry, #words in the text become tags too. */
+const TAG_CH = '\\p{L}\\p{N}_\\-';
+const normTag = s => String(s ?? '').trim().replace(/^#+/, '').toLowerCase().replace(/\s+/g, '-').replace(new RegExp(`[^${TAG_CH}]`, 'gu'), '').replace(/^-+|-+$/g, '').slice(0, 40);
+const uniqTags = list => [...new Set(list.map(normTag).filter(Boolean))];
+const tagsOf = x => (Array.isArray(x?.tags) ? x.tags.filter(t => typeof t === 'string' && t) : []);
+// #word after a space, bracket or line start, with at least one letter (so "#1" or "page#2" are not tags)
+const HASHTAG = new RegExp(`(^|[\\s(\\[{"'“‘])#([${TAG_CH}]*\\p{L}[${TAG_CH}]*)`, 'gu');
+const hashtags = text => uniqTags([...String(text || '').matchAll(HASHTAG)].map(m => m[2]));
+// "Buy milk #errands" → { title: "Buy milk", tags: ["errands"] }
+function splitTitleTags(text) {
+  const tags = hashtags(text);
+  return { title: tags.length ? text.replace(HASHTAG, '$1').replace(/\s{2,}/g, ' ').trim() : text, tags };
+}
+const tagChips = (tags, cls = 'tags') => tags.length ? `<span class="${cls}">${tags.map(t => `<span class="tag" data-tag="${esc(t)}" title="Show everything tagged #${esc(t)}">${esc(t)}</span>`).join('')}</span>` : '';
+function allTags() {
+  const count = new Map();
+  for (const x of [...entries, ...plans]) for (const t of tagsOf(x)) count.set(t, (count.get(t) || 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+// A tag field: chips plus a text box. Enter, comma or Tab adds what was typed (spaces become -); Backspace in an empty box removes the last chip.
+function tagBox(box) {
+  const input = box.querySelector('input');
+  let tags = [];
+  const draw = () => {
+    box.querySelectorAll('.chip').forEach(c => c.remove());
+    input.insertAdjacentHTML('beforebegin', tags.map(t => `<span class="chip">${esc(t)}<button type="button" data-untag="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join(''));
+  };
+  const commit = () => {
+    const add = uniqTags(input.value.split(','));     // "road trip" becomes road-trip
+    if (add.length) { tags = uniqTags([...tags, ...add]); draw(); }
+    input.value = '';
+  };
+  input.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ',' || (e.key === 'Tab' && input.value.trim())) && !e.isComposing) { e.preventDefault(); commit(); }
+    else if (e.key === 'Backspace' && !input.value && tags.length) { tags.pop(); draw(); }
+  });
+  input.addEventListener('input', e => { if (e.inputType === 'insertReplacementText' || !e.inputType) commit(); }); // picked from the suggestions
+  input.addEventListener('blur', commit);
+  box.addEventListener('click', e => {
+    const x = e.target.closest('[data-untag]');
+    if (x) { tags = tags.filter(t => t !== x.dataset.untag); draw(); input.focus(); return; }
+    if (e.target === box) input.focus();
+  });
+  return {
+    get: () => { commit(); return tags; },
+    set: list => { tags = uniqTags(list || []); input.value = ''; draw(); $('#tagOptions').innerHTML = allTags().map(([t]) => `<option value="${esc(t)}">`).join(''); },
+  };
+}
+
 /* Rich text: entries store sanitized HTML whose <img>/<video> carry only data-att (the attachment id).
    cleanHTML rebuilds it from an allow-list, so nothing else (scripts, styles, handlers) ever survives.
    mode: 'store' (no src), 'edit' (src for the editor), 'display' (src + click-to-view) */
@@ -995,10 +1094,24 @@ function thumbHTML(a, removable) {
 }
 
 const fmtTime = t => t ? new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
-const matches = e => { const q = query.toLowerCase(); return [e.title, e.body, ...e.attachments.map(a => a.name)].some(s => (s || '').toLowerCase().includes(q)); };
+// Search: "#work trip" finds items tagged work whose text (or tags) contain "trip". Several #tags must all match.
+function parseQuery(q) {
+  const tags = [], words = [];
+  for (const w of q.toLowerCase().split(/\s+/).filter(Boolean)) {
+    if (w.startsWith('#') && normTag(w)) tags.push(normTag(w)); else words.push(w);
+  }
+  return { tags, words };
+}
+function hit(q, tags, texts) {
+  if (!q.tags.every(t => tags.includes(t))) return false;
+  const hay = [...texts, ...tags].map(s => (s || '').toLowerCase()).join('\n');
+  return q.words.every(w => hay.includes(w));
+}
+const matches = (e, q = parseQuery(query)) => hit(q, tagsOf(e), [e.title, e.body, ...e.attachments.map(a => a.name)]);
+const planMatches = (p, q = parseQuery(query)) => hit(q, tagsOf(p), [p.title, p.notes]);
 
 // One entry as an icon: cover photo (or mood / 📝), with a short label and time underneath
-function tileHTML(e) {
+function tileHTML(e, withDate = false) {
   const img = e.attachments.find(isImg);
   const vids = e.attachments.filter(isVid).length, files = e.attachments.filter(a => !isMedia(a)).length;
   const label = e.title || (e.body || '').split('\n')[0].slice(0, 60) || 'Untitled';
@@ -1009,7 +1122,9 @@ function tileHTML(e) {
       ${badges ? `<span class="tile-badges">${badges}</span>` : ''}
     </span>
     <span class="tile-label">${esc(label)}</span>
-    ${e.time ? `<span class="tile-time">${fmtTime(e.time)}</span>` : ''}
+    ${withDate ? `<span class="tile-time">${parseYmd(e.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>`
+      : e.time ? `<span class="tile-time">${fmtTime(e.time)}</span>` : ''}
+    ${tagChips(tagsOf(e), 'tile-tags')}
   </button>`;
 }
 
@@ -1017,10 +1132,40 @@ function tileHTML(e) {
 function timelineOrder() {
   const map = byDate();
   const dates = [...map.keys()].sort().reverse();
-  return dates.flatMap(d => map.get(d)).filter(e => !query || matches(e));
+  return dates.flatMap(d => map.get(d));
+}
+
+// Search results: journal entries, events and tasks that match, newest first
+function renderSearch() {
+  const q = parseQuery(query), newest = (a, b) => b.date.localeCompare(a.date) || (b.start || b.time || '').localeCompare(a.start || a.time || '');
+  const es = entries.filter(e => matches(e, q)).sort(newest);
+  const evs = plans.filter(p => p.kind === 'event' && planMatches(p, q)).sort(newest);
+  const ts = plans.filter(p => p.kind === 'task' && planMatches(p, q)).sort(newest);
+  const n = es.length + evs.length + ts.length;
+  $('#dayLabel').innerHTML = `Search<span class="sub">${n} result${n === 1 ? '' : 's'} for “${esc(query)}”</span>`;
+  if (!n) { $('#timeline').innerHTML = `<div class="empty"><span class="big">🔍</span>Nothing matches — not in the journal, events or tasks.</div>`; return; }
+  const day = ds => parseYmd(ds).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const sec = (title, list, body) => list.length ? `<div class="sr-sec"><h3>${title} <small>${list.length}</small></h3>${body}</div>` : '';
+  const evWhen = p => [day(p.date), p.allDay ? 'all day' : fmtTime(p.start), p.repeat ? repeatText(p).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('#timeline').innerHTML =
+    sec('📔 Journal', es, `<div class="sr-tiles">${es.map(e => tileHTML(e, true)).join('')}</div>`) +
+    sec('📅 Events', evs, `<div class="sr-list">${evs.map(p => `<div class="sr-row" style="--c:${p.color || COLORS[0]}">
+        <span class="sw"></span><span class="sd">${evWhen(p)}</span>
+        <span class="tt" data-plan-open="${p.id}">${esc(p.title)}</span>${tagChips(tagsOf(p))}</div>`).join('')}</div>`) +
+    sec('✅ Tasks', ts, `<div class="sr-list">${ts.map(t => `<div class="sr-row${t.done ? ' done' : ''}"${t.color ? ` style="--c:${t.color}"` : ''}>
+        <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
+        <span class="sd">${day(t.date)}${t.start ? ' · ' + fmtTime(t.start) : ''}</span>
+        <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>${tagChips(tagsOf(t))}</div>`).join('')}</div>`);
+}
+function searchFor(q) {
+  $('#search').value = q; query = q.trim();
+  if (view !== 'journal') setView('journal');
+  renderTimeline(); renderTags();
+  $('#journalView').scrollIntoView({ block: 'start' });
 }
 
 function renderTimeline() {
+  if (query) { renderSearch(); return; }
   const tl = $('#timeline'), today = ymd(new Date());
   const shown = timelineOrder();
   const groups = new Map();
@@ -1081,7 +1226,7 @@ function renderUpcoming() {
   }).join('') + (list.length > MAX ? `<li class="up-more">+ ${list.length - MAX} more in the next year</li>` : '');
 }
 
-function render() { renderUpcoming(); renderCalendar(); renderTimeline(); if (view === 'planner') renderPlanner(); if (view === 'tasks') renderTaskTimeline(); if (view === 'habits') renderHabits(); }
+function render() { renderUpcoming(); renderTags(); renderCalendar(); renderTimeline(); if (view === 'planner') renderPlanner(); if (view === 'tasks') renderTaskTimeline(); if (view === 'habits') renderHabits(); }
 
 // Select a date: move the calendar there and scroll the timeline to that day (or open it in the planner)
 function selectDate(ds, { scroll = true } = {}) {
@@ -1125,6 +1270,7 @@ function renderAtt() { $('#attGrid').innerHTML = editing.attachments.filter(a =>
 
 /* ---------- Rich editor ---------- */
 const ed = $('#fBody');
+const fTags = tagBox($('#fTags'));
 let savedRange = null;
 document.addEventListener('selectionchange', () => {
   const s = getSelection();
@@ -1173,6 +1319,7 @@ function openEditor(entry, date) {
   $('#fTime').value = entry ? (entry.time || '') : `${pad(t.getHours())}:${pad(t.getMinutes())}`;
   $('#fTitle').value = entry?.title || '';
   ed.innerHTML = entry ? cleanHTML(entryHtml(entry), 'edit', attMap(editing.attachments)) : '';
+  fTags.set(tagsOf(entry));
   savedRange = null;
   $('#delBtn').hidden = !entry;
   renderMoods(); renderAtt();
@@ -1207,14 +1354,14 @@ $('#editorForm').addEventListener('submit', async ev => {
   const html = cleanHTML(ed.innerHTML, 'store', attMap(attachments));
   const entry = {
     id: editing.id || uid(), date: $('#fDate').value || selected, time: $('#fTime').value,
-    title, body, html, mood: editing.mood, attachments,
+    title, body, html, mood: editing.mood, attachments, tags: uniqTags([...fTags.get(), ...hashtags(body)]),
     created: editing.created || Date.now(), updated: Date.now(),
   };
   try { await dbPut(entry); }
   catch (err) { toast('Could not save — storage may be full'); console.error(err); return; }
   entries = entries.filter(e => e.id !== entry.id).concat(entry);
   $('#editor').close();
-  selectDate(entry.date);
+  if (query) render(); else selectDate(entry.date);
   updateStorage();
   toast('Entry saved');
 });
@@ -1311,7 +1458,7 @@ function renderTaskTimeline() {
   const open = all.filter(t => !t.done).length, late = all.filter(t => isOverdue(t, today)).length;
   $('#tasksLabel').innerHTML = `Tasks<span class="sub">${open} to do · ${all.length - open} done${late ? ` · <span style="color:var(--now)">${late} overdue</span>` : ''}</span>`;
   document.querySelectorAll('[data-tfilter]').forEach(b => b.classList.toggle('on', b.dataset.tfilter === taskFilter));
-  $('#tqInput').placeholder = `Add a task for ${parseYmd(selected).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} — press Enter`;
+  $('#tqInput').placeholder = `Add a task for ${parseYmd(selected).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} — press Enter, #tags work`;
 
   const shown = all.filter(t => taskFilter === 'all' || (taskFilter === 'open' ? !t.done : t.done));
   const groups = new Map();
@@ -1336,6 +1483,7 @@ function renderTaskTimeline() {
         ${items.map(t => `<div class="task-item${t.done ? ' done' : ''}${isOverdue(t, today) ? ' overdue' : ''}"${t.color ? ` style="--tc:${t.color}"` : ''}>
             <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
             <span class="tt" data-plan-open="${t.id}">${esc(t.title)}${t.notes ? `<span class="notes">${esc(t.notes)}</span>` : ''}</span>
+            ${tagChips(tagsOf(t))}
             ${isOverdue(t, today) ? '<span class="badge">Overdue</span>' : ''}
             ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
           </div>`).join('')}
@@ -1356,8 +1504,8 @@ function scrollToDay(container, ds, flash = true) {
 }
 $('#tqForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const title = $('#tqInput').value.trim(); if (!title) return;
-  await savePlan({ id: uid(), kind: 'task', title, date: selected, start: '', end: '', color: '', notes: '', done: false, created: Date.now() });
+  const { title, tags } = splitTitleTags($('#tqInput').value.trim()); if (!title) return;
+  await savePlan({ id: uid(), kind: 'task', title, tags, date: selected, start: '', end: '', color: '', notes: '', done: false, created: Date.now() });
   $('#tqInput').value = '';
   refreshPlans();
   scrollToDay('#taskTimeline', selected);
@@ -1499,6 +1647,7 @@ function renderTasks() {
   $('#tkList').innerHTML = list.map(t => `<li class="task-item${t.done ? ' done' : ''}" draggable="true" data-task="${t.id}"${t.color ? ` style="--tc:${t.color}"` : ''}>
       <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
       <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>
+      ${tagChips(tagsOf(t))}
       ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
     </li>`).join('');
 }
@@ -1507,7 +1656,8 @@ async function savePlan(p) {
   p.updated = Date.now();
   await planPut(p);
   plans = plans.filter(x => x.id !== p.id).concat(p);
-  renderUpcoming();
+  renderUpcoming(); renderTags();
+  if (view === 'journal' && query) renderTimeline();
 }
 async function togglePlan(id) {
   const p = plans.find(x => x.id === id); if (!p) return;
@@ -1518,8 +1668,8 @@ async function togglePlan(id) {
 // Tasks: quick add + drag onto the grid to schedule, back to the list to unschedule
 $('#tkForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const title = $('#tkInput').value.trim(); if (!title) return;
-  await savePlan({ id: uid(), kind: 'task', title, date: planDate, start: '', end: '', color: '', notes: '', done: false, created: Date.now() });
+  const { title, tags } = splitTitleTags($('#tkInput').value.trim()); if (!title) return;
+  await savePlan({ id: uid(), kind: 'task', title, tags, date: planDate, start: '', end: '', color: '', notes: '', done: false, created: Date.now() });
   $('#tkInput').value = '';
   renderPlanner();
 });
@@ -1646,8 +1796,10 @@ function renderSwatches() {
   $('#pColors').innerHTML = (pKind === 'task' ? `<button type="button" data-color="" class="none${pColor ? '' : ' on'}" aria-label="No colour" title="No colour"></button>` : '') + COLORS.map(c => `<button type="button" data-color="${c}" class="${c === pColor ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
 }
 function nextSlot() { const n = new Date(); return toHM(Math.min(23 * 60, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30)); }
+const pTags = tagBox($('#pTags'));
 function openPlan(p, d = {}) {
   planEditing = p || null;
+  pTags.set(p ? tagsOf(p) : d.tags);
   pKind = p ? p.kind : (d.kind || 'event');
   pColor = p ? (p.color || (p.kind === 'task' ? '' : COLORS[0])) : (d.kind === 'task' ? '' : COLORS[0]);
   $('#pTitle').value = p?.title || '';
@@ -1711,7 +1863,7 @@ $('#planForm').addEventListener('submit', async e => {
     ...(planEditing || {}), id: planEditing?.id || uid(), kind: pKind, title,
     date, start, end, color: pKind === 'event' ? (pColor || COLORS[0]) : pColor, allDay, repeat, until,
     skip: repeat && planEditing?.repeat ? (planEditing.skip || []) : [],
-    notes: $('#pNotes').value.trim(), done: pKind === 'task' && $('#pDone').checked, created: planEditing?.created || Date.now(),
+    tags: pTags.get(), notes: $('#pNotes').value.trim(), done: pKind === 'task' && $('#pDone').checked, created: planEditing?.created || Date.now(),
   };
   await savePlan(p);
   $('#planDlg').close();
@@ -1724,7 +1876,8 @@ $('#pDel').addEventListener('click', async () => {
   if (!planEditing || !confirm(planEditing.repeat ? `Delete every occurrence of “${planEditing.title}”?` : `Delete “${planEditing.title}”?`)) return;
   await planDel(planEditing.id);
   plans = plans.filter(x => x.id !== planEditing.id);
-  renderUpcoming();
+  renderUpcoming(); renderTags();
+  if (view === 'journal' && query) renderTimeline();
   $('#planDlg').close();
   refreshPlans();
 });
@@ -1744,6 +1897,55 @@ $('#upList').addEventListener('click', e => {
   if (nw) newYearly(nw.dataset.upNew);
 });
 $('#upAdd').onclick = () => newYearly('🎂');
+
+/* ---------- Tags card: every tag with how often it's used; click to search, ✎ to rename or delete ---------- */
+let tagsAll = false;
+function renderTags() {
+  const list = allTags(), active = parseQuery(query).tags, MAX = 16;
+  if (!list.length) {
+    $('#tagCloud').innerHTML = `<div class="up-empty">Tag entries, events and tasks to find them again — or type <b>#words</b> in an entry.</div>`;
+    return;
+  }
+  const shown = tagsAll ? list : list.slice(0, MAX);
+  $('#tagCloud').innerHTML = `<div class="tag-cloud">${shown.map(([t, n]) => `<span class="tg${active.includes(t) ? ' on' : ''}">
+      <button type="button" data-tagsearch="${esc(t)}" aria-pressed="${active.includes(t)}" title="Show everything tagged #${esc(t)}">${esc(t)}<small>${n}</small></button>
+      <button type="button" class="tg-edit" data-tagedit="${esc(t)}" aria-label="Rename or delete tag ${esc(t)}" title="Rename or delete">✎</button></span>`).join('')}</div>`
+    + (list.length > MAX ? `<button type="button" class="ghost tag-more" data-tagmore>${tagsAll ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
+}
+$('#tagCloud').addEventListener('click', async e => {
+  const s = e.target.closest('[data-tagsearch]');
+  if (s) { const t = s.dataset.tagsearch; searchFor(parseQuery(query).tags.includes(t) && query === '#' + t ? '' : '#' + t); return; }
+  if (e.target.closest('[data-tagmore]')) { tagsAll = !tagsAll; renderTags(); return; }
+  const edit = e.target.closest('[data-tagedit]');
+  if (!edit) return;
+  const old = edit.dataset.tagedit, n = allTags().find(([t]) => t === old)?.[1] || 0;
+  const answer = prompt(`Rename #${old} (used ${n} time${n === 1 ? '' : 's'}).\nLeave it empty to remove the tag from everything.`, old);
+  if (answer === null) return;
+  const to = normTag(answer);
+  if (to === old) return;
+  if (!to && !confirm(`Remove #${old} from ${n} item${n === 1 ? '' : 's'}? The items themselves are kept.`)) return;
+  try { await retag(old, to); }
+  catch (err) { toast('Could not update every item — try again'); console.error(err); }
+  if (query) searchFor(query.replace(new RegExp(`(^|\\s)#${old}(?=\\s|$)`, 'giu'), to ? `$1#${to}` : '$1').trim());
+  render();
+  toast(to ? `Renamed #${old} to #${to}` : `Removed #${old}`);
+});
+// Rename (or, with to = '', remove) a tag everywhere. In journal text "#old" becomes "#new" (or a plain word), so it doesn't come back on the next save.
+async function retag(old, to) {
+  const swap = tags => uniqTags(tags.map(t => (t === old ? to : t)));
+  const re = new RegExp(`(^|[\\s(\\[{"'“‘>])#${old}(?![${TAG_CH}])`, 'giu'); // tags hold only letters, digits, _ and -
+  const swapText = s => (s == null ? s : s.replace(re, to ? `$1#${to}` : '$1' + old));
+  for (const e of entries.filter(x => tagsOf(x).includes(old))) {
+    const next = { ...e, tags: swap(e.tags), body: swapText(e.body), html: swapText(e.html), updated: Date.now() };
+    await dbPut(next);
+    entries = entries.map(x => (x.id === e.id ? next : x));
+  }
+  for (const p of plans.filter(x => tagsOf(x).includes(old))) {
+    const next = { ...p, tags: swap(p.tags), updated: Date.now() };
+    await planPut(next);
+    plans = plans.map(x => (x.id === p.id ? next : x));
+  }
+}
 function newYearly(preset) {
   openPlan(null, { kind: 'event', date: ymd(new Date()) });
   $(`[data-preset="${preset}"]`).click();
@@ -2160,6 +2362,8 @@ $('#hbThis').onclick = () => loadHabitMonth(ymd(new Date()).slice(0, 7));
 
 /* ---------- Global events ---------- */
 document.addEventListener('click', e => {
+  const tagEl = e.target.closest?.('[data-tag]');
+  if (tagEl && !tagEl.closest('dialog')) { e.preventDefault(); e.stopPropagation(); searchFor('#' + tagEl.dataset.tag); return; }
   const t = e.target;
   const rm = t.closest('[data-remove]');
   if (rm) { editing.attachments = editing.attachments.filter(a => a.id !== rm.dataset.remove); renderAtt(); return; }
@@ -2202,7 +2406,7 @@ $('#next').onclick = () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } re
 $('#todayBtn').onclick = () => selectDate(ymd(new Date()));
 $('#newBtn').onclick = () => openEditor(null, query ? ymd(new Date()) : selected);
 $('#addDay').onclick = () => openEditor(null, selected);
-$('#search').addEventListener('input', e => { query = e.target.value.trim(); if (view !== 'journal') setView('journal'); renderTimeline(); });
+$('#search').addEventListener('input', e => { query = e.target.value.trim(); if (view !== 'journal') setView('journal'); renderTimeline(); renderTags(); });
 
 document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || e.target.matches('input, textarea')) return;

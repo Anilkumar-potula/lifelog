@@ -20,9 +20,10 @@ A private journal, planner, task list and habit tracker in a single web page. Ru
   - Weekly to-dos and monthly notes.
   - Favourites and drag-to-reorder.
   - A GitHub-style "year at a glance" heatmap per habit, with streaks.
+- **Tags**: tag journal entries, events and tasks, or type `#words` in an entry or a quick-add task. Search everything at once, and use `#tag` in the search box to filter by tag. A Tags card lists every tag; click one to see everything tagged with it, or rename or remove it everywhere.
 - **Birthdays & anniversaries**: a left-panel card listing the next ones coming up.
 - **Backup & restore**: export everything, including attachments, to a `.zip` and restore it on any device.
-- Light and dark themes, keyboard shortcuts (`n` new item, `/` search), and installable as an app.
+- Light and dark themes, keyboard shortcuts (`n` new item, `/` search everything), and installable as an app.
 
 ## Screenshots
 
