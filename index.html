@@ -133,8 +133,77 @@
 .task-item[style*="--tc"] input { accent-color: var(--tc); }
 .dot.done { background: var(--muted); opacity: .6; }
 .dot.late { background: var(--now); }
+.dot.cancelled { background: transparent; box-shadow: inset 0 0 0 1.2px var(--muted); }
+/* Cancelled tasks: kept (and counted) but struck through */
+.task-item.cancelled .tt, .sr-row.cancelled .tt { text-decoration: line-through; color: var(--muted); font-style: italic; }
+.task-item .badge.can, .sr-row .badge.can { color: var(--muted); }
+.sr-row .badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.ev.task.cancelled { opacity: .5; }
+.ev.task.cancelled .t { text-decoration: line-through; }
+.tk-cancel { border: none; background: none; padding: 0 2px; font-size: 14px; line-height: 1; color: var(--muted); cursor: pointer; opacity: 0; flex-shrink: 0; }
+.task-item:hover .tk-cancel, .sr-row:hover .tk-cancel, .tk-cancel:focus-visible, .cancelled .tk-cancel { opacity: 1; }
+.tk-cancel:hover { color: var(--ink); }
+@media (hover: none) { .tk-cancel { opacity: 1; } }
+.tl-sum { font-size: 12px; color: var(--muted); }
+/* Tasks view: the month's done / cancelled / to-do counts and a bar per day */
+.tk-stats { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; background: var(--bg); }
+.tk-stats-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.tk-stats-head b { color: var(--ink); font-size: 14px; }
+.tk-stats-head .rate { margin-left: auto; font-weight: 600; color: var(--ink); }
+.k { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.k.done, .tk-bar .done { background: #2f9e6e; }
+.k.can, .tk-bar .can { background: var(--muted); }
+.k.open, .tk-bar .open { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tk-bars { display: flex; gap: 2px; align-items: flex-end; height: 86px; margin-top: 10px; }
+.tk-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 1px; border: none; background: none; padding: 0; border-radius: 4px; cursor: pointer; }
+.tk-bar:hover { background: var(--grid-soft); }
+.tk-bar span { border-radius: 2px; }
+.tk-bar small { font-size: 9px; color: var(--muted); text-align: center; line-height: 14px; height: 14px; flex-shrink: 0; }
+.tk-bar.today small { color: var(--accent); font-weight: 700; }
+.tk-bar.sel small { color: var(--ink); font-weight: 700; }
 #planDlg { width: min(540px, calc(100vw - 32px)); }
-#planForm { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+#planForm, #sleepForm { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+/* Sleep */
+#sleepDlg { width: min(500px, calc(100vw - 32px)); }
+#slDur { font-size: 13px; color: var(--muted); }
+#slDur b { color: var(--ink); }
+.sl-view { display: flex; flex-direction: column; gap: 16px; }
+.sl-view .day-head { margin-bottom: 0; flex-wrap: wrap; }
+.sl-month { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; font-size: 14px; }
+.sl-month span { min-width: 120px; text-align: center; }
+.sl-last { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 14px; }
+.sl-last .q { font-size: 20px; }
+.sl-last form { display: contents; }
+.sl-last label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.sl-last input[type=time] { width: auto; padding: 6px 8px; }
+.sl-last .moods button { font-size: 18px; padding: 2px 6px; }
+.sl-last .spacer { flex: 1; }
+.sl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.sl-tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.sl-tile small { display: block; font-size: 12px; color: var(--muted); }
+.sl-tile b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 21px; margin-top: 2px; }
+.sl-tile .edit { border: none; background: none; padding: 0 2px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.sl-chart { position: relative; display: flex; padding-left: 52px; height: 236px; }
+.sl-grid { position: absolute; left: 0; right: 0; top: 0; height: 210px; pointer-events: none; }
+.sl-grid div { position: absolute; left: 52px; right: 0; border-top: 1px dashed var(--line); }
+.sl-grid span { position: absolute; left: -52px; top: -8px; width: 46px; text-align: right; font-size: 10.5px; color: var(--muted); }
+.sl-col { position: relative; flex: 1; min-width: 0; height: 100%; border: none; background: none; padding: 0; border-radius: 4px; cursor: pointer; }
+.sl-col:hover { background: var(--grid-soft); }
+.sl-col .bar { position: absolute; left: 18%; right: 18%; border-radius: 4px; background: var(--c, #5b6fd6); }
+.sl-col small { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 9.5px; color: var(--muted); }
+.sl-col.today small { color: var(--accent); font-weight: 700; }
+.sl-col.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sl-empty { position: absolute; inset: 0 0 26px 52px; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; }
+.sl-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.sl-list { display: flex; flex-direction: column; gap: 6px; }
+.sl-row { display: grid; grid-template-columns: 110px 150px 80px 1fr; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 13.5px; }
+.sl-row:hover { border-color: var(--accent); }
+.sl-row .d { font-weight: 600; }
+.sl-row .dur { font-weight: 700; }
+.sl-row .dur.short { color: var(--now); }
+.sl-row .nt { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-row.flash { animation: flash 1.4s ease-out; }
+@media (max-width: 640px) { .sl-row { grid-template-columns: 1fr 1fr; } }
 #pTitle { font-size: 18px; }
 .lbl { font-size: 13px; color: var(--muted); }
 #pColorRow { align-items: center; }
@@ -586,6 +655,7 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
     <button data-nav="planner"><span class="ico">🗓️</span>Planner</button>
     <button data-nav="journal" class="on"><span class="ico">📔</span>Journal</button>
     <button data-nav="tasks"><span class="ico">✅</span>Tasks</button>
+    <button data-nav="sleep"><span class="ico">😴</span>Sleep</button>
   </nav>
   <section class="card" aria-label="Calendar">
     <div class="cal-head">
@@ -622,10 +692,11 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
     <div class="day-head">
       <h2 id="tasksLabel">Tasks</h2>
       <div class="seg" role="group" aria-label="Show">
-        <button data-tfilter="all">All</button><button data-tfilter="open">To do</button><button data-tfilter="done">Done</button>
+        <button data-tfilter="all">All</button><button data-tfilter="open">To do</button><button data-tfilter="done">Done</button><button data-tfilter="cancelled">Cancelled</button>
       </div>
       <button id="tqNew">+ New task</button>
     </div>
+    <div id="tkStats" class="tk-stats"></div>
     <form id="tqForm" class="tq-form"><input type="text" id="tqInput" aria-label="Quick add task"></form>
     <div id="taskTimeline" class="timeline"></div>
   </section>
@@ -682,6 +753,23 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
       <div class="hm-foot"><span class="sub">Click a day to open its month.</span>
         <span class="hm-legend">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span></div>
     </div>
+  </section>
+
+  <section class="card sl-view" id="sleepView" aria-label="Sleep tracker" hidden>
+    <div class="day-head">
+      <h2 id="slLabel">Sleep</h2>
+      <div class="sl-month">
+        <button id="slPrev" class="icon" aria-label="Previous month">‹</button><span id="slMonth"></span><button id="slNext" class="icon" aria-label="Next month">›</button>
+      </div>
+      <button id="slNew" class="primary">+ Log sleep</button>
+    </div>
+    <div class="sl-last" id="slLast"></div>
+    <div class="sl-tiles" id="slTiles"></div>
+    <div>
+      <div class="sl-chart" id="slChart"></div>
+      <div class="sl-legend" id="slLegend"></div>
+    </div>
+    <div class="sl-list" id="slList"></div>
   </section>
 
   <section class="card planner" id="plannerView" aria-label="Planner" hidden>
@@ -787,7 +875,9 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
     </div>
     <div class="sub" id="pRepeatHint"></div>
     <div class="row" id="pColorRow"><span class="lbl">Colour</span><div class="swatches" id="pColors"></div></div>
-    <label class="chk-row" id="pDoneWrap"><input type="checkbox" id="pDone"> Completed</label>
+    <div class="row" id="pDoneWrap" style="align-items:center"><span class="lbl">Status</span>
+      <div class="seg" role="group" aria-label="Status"><button type="button" data-pstatus="open">To do</button><button type="button" data-pstatus="done">✓ Done</button><button type="button" data-pstatus="cancelled">⊘ Cancelled</button></div>
+    </div>
     <textarea id="pNotes" rows="3" placeholder="Notes"></textarea>
     <div class="tags-in" id="pTags"><input type="text" list="tagOptions" placeholder="Add tags" aria-label="Tags" autocomplete="off"></div>
     <div class="ed-foot">
@@ -801,6 +891,29 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
 </dialog>
 
 <datalist id="tagOptions"></datalist>
+
+<dialog id="sleepDlg" aria-labelledby="slTitle">
+  <form id="sleepForm" method="dialog">
+    <div class="ed-head">
+      <h3 id="slTitle">Log sleep</h3>
+      <button type="button" class="icon ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="row">
+      <label>Woke up on <input type="date" id="slDate" required></label>
+      <label>Went to bed <input type="time" id="slBed" required></label>
+      <label>Woke up <input type="time" id="slWake" required></label>
+    </div>
+    <div id="slDur"></div>
+    <div class="moods" id="slQual"></div>
+    <textarea id="slNotes" rows="2" placeholder="Notes — woke up in the night, dreams, late coffee…"></textarea>
+    <div class="ed-foot">
+      <button type="button" id="slDel" class="danger">Delete</button>
+      <span class="spacer"></span>
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="viewer">
   <div class="vw-body" id="vwBody"></div>
@@ -817,16 +930,17 @@ table.hb-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; w
 
 <script>
 /* ---------- Storage (IndexedDB: entries with attachment Blobs inline) ---------- */
-const DB_NAME = 'journal-app', STORE = 'entries', PLANS = 'plans', HABITS = 'habits';
+const DB_NAME = 'journal-app', STORE = 'entries', PLANS = 'plans', HABITS = 'habits', SLEEP = 'sleep';
 let dbPromise;
 function db() {
   return dbPromise ??= new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, 3); // v2 adds the planner store, v3 the habit tracker
+    const r = indexedDB.open(DB_NAME, 4); // v2 adds the planner store, v3 the habit tracker, v4 sleep
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' }).createIndex('date', 'date');
       if (!d.objectStoreNames.contains(PLANS)) d.createObjectStore(PLANS, { keyPath: 'id' }).createIndex('date', 'date');
       if (!d.objectStoreNames.contains(HABITS)) d.createObjectStore(HABITS, { keyPath: 'id' }); // one document per month, id 'YYYY-MM'
+      if (!d.objectStoreNames.contains(SLEEP)) d.createObjectStore(SLEEP, { keyPath: 'id' });   // one night per wake-up date, id 'YYYY-MM-DD'
     };
     r.onblocked = () => toast('Please close other LifeLog tabs to finish updating');
     r.onsuccess = () => { const d = r.result; d.onversionchange = () => d.close(); res(d); };
@@ -888,7 +1002,7 @@ async function fileBlob(a) {
 const dbAll = () => (API ? api('entries') : idb.all());
 const dbPut = async e => (API ? sendJSON('entries/' + encodeURIComponent(e.id), 'PUT', await uploadFiles(e)) : idb.put(e));
 const dbDel = id => (API ? api('entries/' + encodeURIComponent(id), { method: 'DELETE' }) : idb.del(id));
-// Planner items: { id, kind: 'event'|'task', title, date, start 'HH:MM'|'', end, color, notes, done }
+// Planner items: { id, kind: 'event'|'task', title, date, start 'HH:MM'|'', end, color, notes, tags, done, cancelled, doneAt, cancelledAt }
 const planAll = () => (API ? api('plans') : idb.all(PLANS));
 const planPut = p => (API ? sendJSON('plans/' + encodeURIComponent(p.id), 'PUT', p) : idb.put(p, PLANS));
 const planDel = id => (API ? api('plans/' + encodeURIComponent(id), { method: 'DELETE' }) : idb.del(id, PLANS));
@@ -896,6 +1010,10 @@ const planDel = id => (API ? api('plans/' + encodeURIComponent(id), { method: 'D
 const habitGet = id => (API ? api('habits/' + id, { allow404: true }) : idb.get(id, HABITS));
 const habitAll = () => (API ? api('habits') : idb.all(HABITS));
 const habitPut = d => (API ? sendJSON('habits/' + d.id, 'PUT', d) : idb.put(d, HABITS));
+
+const sleepAll = () => (API ? api('sleep') : idb.all(SLEEP));
+const sleepPut = n => (API ? sendJSON('sleep/' + n.id, 'PUT', n) : idb.put(n, SLEEP));
+const sleepDel = id => (API ? api('sleep/' + id, { method: 'DELETE' }) : idb.del(id, SLEEP));
 
 // Offers to copy what this browser has stored into the database, the first time the server is used.
 async function importBrowserData() {
@@ -1050,17 +1168,25 @@ function renderCalendar() {
   const start = new Date(viewY, viewM, 1 - first.getDay());
   const taskView = view === 'tasks';
   const taskMap = new Map();
+  const nightMap = new Map(view === 'sleep' ? nights.map(n => [n.date, n]) : []);
   if (taskView) for (const t of plans) if (t.kind === 'task') (taskMap.get(t.date) || taskMap.set(t.date, []).get(t.date)).push(t);
   let html = '';
   for (let i = 0; i < 42; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const ds = ymd(d);
-    if (taskView) { // Tasks view: one dot per task — accent = to do, red = overdue, grey = done
-      const ts = (taskMap.get(ds) || []).sort((a, b) => a.done - b.done);
+    if (view === 'sleep') { // Sleep view: hours slept, coloured by quality
+      const n = nightMap.get(ds);
       const cls = ['cell', d.getMonth() !== viewM && 'muted', ds === today && 'today', ds === selected && 'sel'].filter(Boolean).join(' ');
-      const marks = ts.length ? `<span class="marks">${ts.slice(0, 4).map(t => `<span class="dot${t.done ? ' done' : isOverdue(t, today) ? ' late' : ''}"></span>`).join('')}${ts.length > 4 ? ` <small>${ts.length}</small>` : ''}</span>` : '';
-      const open = ts.filter(t => !t.done).length;
-      const label = d.toLocaleDateString(undefined, { dateStyle: 'full' }) + (ts.length ? `, ${ts.length} task${ts.length > 1 ? 's' : ''}, ${open} to do` : '');
+      const marks = n ? `<span class="marks"><span class="dot" style="background:${qColor(n)}"></span><small>${Math.round(sleepMins(n) / 30) / 2}h</small></span>` : '';
+      const label = d.toLocaleDateString(undefined, { dateStyle: 'full' }) + (n ? `, slept ${fmtDur(sleepMins(n))}` : '');
+      html += `<button class="${cls}" data-date="${ds}" aria-label="${esc(label)}"><span class="num">${d.getDate()}</span>${marks}</button>`;
+      continue;
+    }
+    if (taskView) { // Tasks view: one dot per task — accent = to do, red = overdue, grey = done
+      const ts = (taskMap.get(ds) || []).sort(byState);
+      const cls = ['cell', d.getMonth() !== viewM && 'muted', ds === today && 'today', ds === selected && 'sel'].filter(Boolean).join(' ');
+      const marks = ts.length ? `<span class="marks">${ts.slice(0, 4).map(t => `<span class="dot${t.done ? ' done' : t.cancelled ? ' cancelled' : isOverdue(t, today) ? ' late' : ''}"></span>`).join('')}${ts.length > 4 ? ` <small>${ts.length}</small>` : ''}</span>` : '';
+      const label = d.toLocaleDateString(undefined, { dateStyle: 'full' }) + (ts.length ? `, ${ts.length} task${ts.length > 1 ? 's' : ''}: ${stateText(countStates(ts))}` : '');
       html += `<button class="${cls}" data-date="${ds}" aria-label="${esc(label)}"><span class="num">${d.getDate()}</span>${marks}</button>`;
       continue;
     }
@@ -1074,6 +1200,8 @@ function renderCalendar() {
     html += `<button class="${cls}" data-date="${ds}"${style} aria-label="${esc(label)}"><span class="num">${d.getDate()}</span>${marks}</button>`;
   }
   $('#grid').innerHTML = html;
+  if (taskView) renderTaskStats(); // follows the calendar's month
+  if (view === 'sleep') renderSleep();
 
   const monthEntries = entries.filter(e => { const d = parseYmd(e.date); return d.getFullYear() === viewY && d.getMonth() === viewM; });
   const atts = monthEntries.reduce((n, e) => n + e.attachments.length, 0);
@@ -1152,10 +1280,10 @@ function renderSearch() {
     sec('📅 Events', evs, `<div class="sr-list">${evs.map(p => `<div class="sr-row" style="--c:${p.color || COLORS[0]}">
         <span class="sw"></span><span class="sd">${evWhen(p)}</span>
         <span class="tt" data-plan-open="${p.id}">${esc(p.title)}</span>${tagChips(tagsOf(p))}</div>`).join('')}</div>`) +
-    sec('✅ Tasks', ts, `<div class="sr-list">${ts.map(t => `<div class="sr-row${t.done ? ' done' : ''}"${t.color ? ` style="--c:${t.color}"` : ''}>
+    sec('✅ Tasks', ts, `<div class="sr-list">${ts.map(t => `<div class="sr-row${t.done ? ' done' : ''}${t.cancelled ? ' cancelled' : ''}"${t.color ? ` style="--c:${t.color}"` : ''}>
         <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
         <span class="sd">${day(t.date)}${t.start ? ' · ' + fmtTime(t.start) : ''}</span>
-        <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>${tagChips(tagsOf(t))}</div>`).join('')}</div>`);
+        <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>${t.cancelled ? '<span class="badge can">Cancelled</span>' : ''}${tagChips(tagsOf(t))}${cancelBtn(t)}</div>`).join('')}</div>`);
 }
 function searchFor(q) {
   $('#search').value = q; query = q.trim();
@@ -1236,6 +1364,15 @@ function selectDate(ds, { scroll = true } = {}) {
     const d = parseYmd(ds); viewY = d.getFullYear(); viewM = d.getMonth();
     renderCalendar();
     if (ds.slice(0, 7) !== hbMonth) loadHabitMonth(ds.slice(0, 7));
+    return;
+  }
+  if (view === 'sleep') {
+    selected = ds;
+    const d = parseYmd(ds); viewY = d.getFullYear(); viewM = d.getMonth();
+    renderCalendar();
+    const row = document.querySelector(`.sl-row[data-sl-open="${ds}"]`);
+    if (row) { row.scrollIntoView({ block: 'center' }); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+    else if (scroll) toast(`No sleep logged for ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} — double-click the day to log it`);
     return;
   }
   if (view === 'tasks') {
@@ -1436,6 +1573,7 @@ function setView(v) {
   $('#plannerView').hidden = v !== 'planner';
   $('#tasksView').hidden = v !== 'tasks';
   $('#habitsView').hidden = v !== 'habits';
+  $('#sleepView').hidden = v !== 'sleep';
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
   renderCalendar(); // the calendar shows entries, or task markers in the Tasks view
   if (v === 'planner') { renderPlanner(); scrollPlannerToWork(); }
@@ -1449,21 +1587,36 @@ function refreshPlans() {
 }
 
 /* ---------- Tasks view: every task on a timeline, latest date on top ---------- */
-let taskFilter = 'all'; // all | open | done
-const isOverdue = (t, today) => !t.done && t.date < today;
+let taskFilter = 'all'; // all | open | done | cancelled
+// A task is 'open', 'done' or 'cancelled'. doneAt / cancelledAt record when that happened (ms), so days can be analysed later.
+const taskState = t => (t.cancelled ? 'cancelled' : t.done ? 'done' : 'open');
+const STATE_RANK = { open: 0, done: 1, cancelled: 2 };
+const byState = (a, b) => STATE_RANK[taskState(a)] - STATE_RANK[taskState(b)];
+function withState(t, state, prev = t) { // prev: the task as it was saved, to keep the original time if the state didn't change
+  const was = taskState(prev), at = Date.now();
+  return { ...t, done: state === 'done', cancelled: state === 'cancelled',
+    doneAt: state === 'done' ? (was === 'done' && prev.doneAt) || at : null,
+    cancelledAt: state === 'cancelled' ? (was === 'cancelled' && prev.cancelledAt) || at : null };
+}
+const countStates = list => { const c = { open: 0, done: 0, cancelled: 0 }; for (const t of list) c[taskState(t)]++; return c; };
+const stateText = c => [c.open && `${c.open} to do`, c.done && `${c.done} done`, c.cancelled && `${c.cancelled} cancelled`].filter(Boolean).join(' · ');
+const isOverdue = (t, today) => taskState(t) === 'open' && t.date < today;
+const cancelBtn = t => t.cancelled
+  ? `<button type="button" class="tk-cancel" data-cancel="${t.id}" title="Restore this task" aria-label="Restore “${esc(t.title)}”">↺</button>`
+  : `<button type="button" class="tk-cancel" data-cancel="${t.id}" title="Cancel this task" aria-label="Cancel “${esc(t.title)}”">⊘</button>`;
 const taskWhen = t => t.end ? `${fmtTime(t.start)} – ${fmtTime(t.end)}` : fmtTime(t.start);
 function renderTaskTimeline() {
   const today = ymd(new Date());
   const all = plans.filter(p => p.kind === 'task');
-  const open = all.filter(t => !t.done).length, late = all.filter(t => isOverdue(t, today)).length;
-  $('#tasksLabel').innerHTML = `Tasks<span class="sub">${open} to do · ${all.length - open} done${late ? ` · <span style="color:var(--now)">${late} overdue</span>` : ''}</span>`;
+  const c = countStates(all), late = all.filter(t => isOverdue(t, today)).length;
+  $('#tasksLabel').innerHTML = `Tasks<span class="sub">${c.open} to do · ${c.done} done · ${c.cancelled} cancelled${late ? ` · <span style="color:var(--now)">${late} overdue</span>` : ''}</span>`;
   document.querySelectorAll('[data-tfilter]').forEach(b => b.classList.toggle('on', b.dataset.tfilter === taskFilter));
   $('#tqInput').placeholder = `Add a task for ${parseYmd(selected).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} — press Enter, #tags work`;
 
-  const shown = all.filter(t => taskFilter === 'all' || (taskFilter === 'open' ? !t.done : t.done));
+  const shown = all.filter(t => taskFilter === 'all' || taskState(t) === taskFilter);
   const groups = new Map();
   for (const t of shown) (groups.get(t.date) || groups.set(t.date, []).get(t.date)).push(t);
-  if (taskFilter !== 'done' && !groups.has(today)) groups.set(today, []);
+  if ((taskFilter === 'all' || taskFilter === 'open') && !groups.has(today)) groups.set(today, []);
   const dates = [...groups.keys()].sort().reverse();
 
   let html = '', lastMonth = '';
@@ -1474,26 +1627,48 @@ function renderTaskTimeline() {
       html += `${lastMonth ? '</div>' : ''}<div class="tl-block"><div class="tl-month"><span>${month}</span><small>${n} task${n === 1 ? '' : 's'}</small></div>`;
       lastMonth = month;
     }
-    const items = groups.get(ds).sort((a, b) => (a.done - b.done) || (a.start || '99').localeCompare(b.start || '99') || a.created - b.created);
+    const items = groups.get(ds).sort((a, b) => byState(a, b) || (a.start || '99').localeCompare(b.start || '99') || a.created - b.created);
     const isToday = ds === today;
     html += `<section class="tl-day${isToday ? ' today' : ''}${ds === selected ? ' sel' : ''}" data-day="${ds}"
         aria-label="${esc(d.toLocaleDateString(undefined, { dateStyle: 'full' }))}">
       <div class="tl-date"><span class="tl-dow">${isToday ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</span><span class="tl-num">${d.getDate()}</span></div>
       <div class="tl-items col">
-        ${items.map(t => `<div class="task-item${t.done ? ' done' : ''}${isOverdue(t, today) ? ' overdue' : ''}"${t.color ? ` style="--tc:${t.color}"` : ''}>
+        ${items.length > 1 || (items[0] && taskState(items[0]) !== 'open') ? `<div class="tl-sum">${stateText(countStates(items))}</div>` : ''}
+        ${items.map(t => `<div class="task-item${t.done ? ' done' : ''}${t.cancelled ? ' cancelled' : ''}${isOverdue(t, today) ? ' overdue' : ''}"${t.color ? ` style="--tc:${t.color}"` : ''}>
             <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
             <span class="tt" data-plan-open="${t.id}">${esc(t.title)}${t.notes ? `<span class="notes">${esc(t.notes)}</span>` : ''}</span>
             ${tagChips(tagsOf(t))}
-            ${isOverdue(t, today) ? '<span class="badge">Overdue</span>' : ''}
+            ${isOverdue(t, today) ? '<span class="badge">Overdue</span>' : ''}${t.cancelled ? '<span class="badge can">Cancelled</span>' : ''}
             ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
+            ${cancelBtn(t)}
           </div>`).join('')}
         ${!items.length ? '<div class="tl-empty">Nothing to do yet — add a task above.</div>' : ''}
       </div>
     </section>`;
   }
   if (lastMonth) html += '</div>';
-  if (!shown.length && taskFilter !== 'all') html += `<div class="empty">No ${taskFilter === 'open' ? 'open' : 'completed'} tasks.</div>`;
+  if (!shown.length && taskFilter !== 'all') html += `<div class="empty">No ${{ open: 'open', done: 'completed', cancelled: 'cancelled' }[taskFilter]} tasks.</div>`;
   $('#taskTimeline').innerHTML = html;
+}
+// The calendar month's tasks: how many were done, cancelled or are still to do, overall and per day (by the task's date)
+function renderTaskStats() {
+  const month = `${viewY}-${pad(viewM + 1)}`, dim = new Date(viewY, viewM + 1, 0).getDate(), today = ymd(new Date());
+  const name = new Date(viewY, viewM, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const list = plans.filter(p => p.kind === 'task' && p.date.startsWith(month));
+  if (!list.length) { $('#tkStats').innerHTML = `<div class="tk-stats-head"><b>${name}</b><span>No tasks this month.</span></div>`; return; }
+  const c = countStates(list), pct = n => Math.round(n / list.length * 100);
+  const days = Array.from({ length: dim }, (_, i) => `${month}-${pad(i + 1)}`).map(ds => [ds, countStates(list.filter(t => t.date === ds))]);
+  const max = Math.max(...days.map(([, d]) => d.open + d.done + d.cancelled));
+  const h = n => n ? `<span class="X" style="height:${n / max * 72}px"></span>` : '';
+  $('#tkStats').innerHTML = `<div class="tk-stats-head"><b>${name}</b>
+      <span>${list.length} task${list.length === 1 ? '' : 's'}</span>
+      <span><i class="k done"></i>${c.done} done</span><span><i class="k can"></i>${c.cancelled} cancelled</span><span><i class="k open"></i>${c.open} to do</span>
+      <span class="rate">${pct(c.done)}% done${c.cancelled ? ` · ${pct(c.cancelled)}% cancelled` : ''}</span></div>
+    <div class="tk-bars" role="img" aria-label="Tasks per day in ${esc(name)}">${days.map(([ds, d]) => {
+      const tip = `${parseYmd(ds).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${stateText(d) || 'no tasks'}`;
+      return `<button type="button" class="tk-bar${ds === today ? ' today' : ''}${ds === selected ? ' sel' : ''}" data-date="${ds}" title="${esc(tip)}" aria-label="${esc(tip)}">
+        ${h(d.open).replace('X', 'open')}${h(d.cancelled).replace('X', 'can')}${h(d.done).replace('X', 'done')}<small>${+ds.slice(8)}</small></button>`;
+    }).join('')}</div>`;
 }
 function scrollToDay(container, ds, flash = true) {
   const row = document.querySelector(`${container} .tl-day[data-day="${ds}"]`);
@@ -1619,7 +1794,7 @@ function blocksHTML(ds) {
     const task = p.kind === 'task', h = Math.max((e - s) / 60 * HH, 18), w = 100 / n;
     const style = `top:${s / 60 * HH}px;height:${h - 2}px;left:calc(${c * w}% + 2px);width:calc(${w}% - 4px);${task ? (p.color ? `--tc:${p.color}` : '') : `background:${p.color || COLORS[0]}`}`;
     const time = `${fmtTime(p.start)} – ${fmtTime(toHM(e))}`;
-    return `<div class="ev${task ? ' task' : ''}${p.done ? ' done' : ''}" data-plan="${p.id}" data-occ="${ds}" style="${style}" title="${esc(p.title)} · ${time}${p.repeat ? ' · ' + repeatText(p) : ''}">
+    return `<div class="ev${task ? ' task' : ''}${p.done ? ' done' : ''}${p.cancelled ? ' cancelled' : ''}" data-plan="${p.id}" data-occ="${ds}" style="${style}" title="${esc(p.title)} · ${time}${p.repeat ? ' · ' + repeatText(p) : ''}">
       <div class="t">${task ? `<input type="checkbox" class="chk" data-toggle="${p.id}" ${p.done ? 'checked' : ''} aria-label="Done">` : ''}<span>${esc(p.title)}</span>${p.repeat ? '<span class="rep" aria-label="Repeats">↻</span>' : ''}</div>
       ${h > 34 ? `<div class="tm">${time}</div>` : ''}
       <div class="rz" data-rz title="Drag to change the end time"></div>
@@ -1641,14 +1816,14 @@ setInterval(() => { if (view === 'planner') drawNow(); }, 60000);
 function renderTasks() {
   $('#tkLabel').textContent = parseYmd(planDate).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
   const list = plans.filter(p => p.kind === 'task' && p.date === planDate)
-    .sort((a, b) => (a.done - b.done) || (a.start || '99').localeCompare(b.start || '99') || a.created - b.created);
-  const open = list.filter(t => !t.done).length;
-  $('#tkCount').textContent = list.length ? `${open} to do · ${list.length - open} done` : 'No tasks for this day yet.';
-  $('#tkList').innerHTML = list.map(t => `<li class="task-item${t.done ? ' done' : ''}" draggable="true" data-task="${t.id}"${t.color ? ` style="--tc:${t.color}"` : ''}>
+    .sort((a, b) => byState(a, b) || (a.start || '99').localeCompare(b.start || '99') || a.created - b.created);
+  $('#tkCount').textContent = list.length ? stateText(countStates(list)) : 'No tasks for this day yet.';
+  $('#tkList').innerHTML = list.map(t => `<li class="task-item${t.done ? ' done' : ''}${t.cancelled ? ' cancelled' : ''}" draggable="true" data-task="${t.id}"${t.color ? ` style="--tc:${t.color}"` : ''}>
       <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
       <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>
       ${tagChips(tagsOf(t))}
       ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
+      ${cancelBtn(t)}
     </li>`).join('');
 }
 
@@ -1661,8 +1836,14 @@ async function savePlan(p) {
 }
 async function togglePlan(id) {
   const p = plans.find(x => x.id === id); if (!p) return;
-  await savePlan({ ...p, done: !p.done });
+  await savePlan(withState(p, p.done ? 'open' : 'done'));
   refreshPlans();
+}
+async function cancelTask(id) {
+  const p = plans.find(x => x.id === id); if (!p) return;
+  await savePlan(withState(p, p.cancelled ? 'open' : 'cancelled'));
+  refreshPlans();
+  toast(p.cancelled ? `Restored “${p.title}”` : `Cancelled “${p.title}”`);
 }
 
 // Tasks: quick add + drag onto the grid to schedule, back to the list to unschedule
@@ -1772,6 +1953,8 @@ grid.addEventListener('pointercancel', () => { if (pdrag) { pdrag.ghost?.remove(
 
 // Event / task dialog
 let planEditing = null, planOcc = null, pKind = 'event', pColor = COLORS[0];
+let pStatus = 'open';
+const renderStatus = () => document.querySelectorAll('[data-pstatus]').forEach(b => { b.classList.toggle('on', b.dataset.pstatus === pStatus); b.setAttribute('aria-pressed', b.dataset.pstatus === pStatus); });
 function syncKind() {
   const task = pKind === 'task';
   document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('on', b.dataset.kind === pKind));
@@ -1808,7 +1991,7 @@ function openPlan(p, d = {}) {
   $('#pStart').value = start;
   $('#pEnd').value = p ? (p.end || '') : (d.end ?? (start ? toHM(toMin(start) + 60) : ''));
   $('#pNotes').value = p?.notes || '';
-  $('#pDone').checked = !!p?.done;
+  pStatus = p?.kind === 'task' ? taskState(p) : 'open'; renderStatus();
   $('#pDel').hidden = !p;
   $('#pDel').textContent = p?.repeat ? 'Delete all' : 'Delete';
   planOcc = p?.repeat ? (d.occ || null) : null;
@@ -1826,6 +2009,8 @@ $('#planDlg').addEventListener('click', e => {
     if (pKind === 'event' && !$('#pStart').value) { $('#pStart').value = nextSlot(); $('#pEnd').value = toHM(toMin($('#pStart').value) + 60); }
     syncKind();
   }
+  const st = e.target.closest('[data-pstatus]');
+  if (st) { pStatus = st.dataset.pstatus; renderStatus(); }
   const c = e.target.closest('[data-color]');
   if (c) { pColor = c.dataset.color; renderSwatches(); }
   const q = e.target.closest('[data-preset]');
@@ -1863,8 +2048,9 @@ $('#planForm').addEventListener('submit', async e => {
     ...(planEditing || {}), id: planEditing?.id || uid(), kind: pKind, title,
     date, start, end, color: pKind === 'event' ? (pColor || COLORS[0]) : pColor, allDay, repeat, until,
     skip: repeat && planEditing?.repeat ? (planEditing.skip || []) : [],
-    tags: pTags.get(), notes: $('#pNotes').value.trim(), done: pKind === 'task' && $('#pDone').checked, created: planEditing?.created || Date.now(),
+    tags: pTags.get(), notes: $('#pNotes').value.trim(), created: planEditing?.created || Date.now(),
   };
+  Object.assign(p, withState(p, pKind === 'task' ? pStatus : 'open', planEditing || {}));
   await savePlan(p);
   $('#planDlg').close();
   if (view === 'tasks') { refreshPlans(); scrollToDay('#taskTimeline', p.date); }
@@ -2370,6 +2556,8 @@ document.addEventListener('click', e => {
   // planner
   const nav = t.closest('[data-nav]');
   if (nav) { setView(nav.dataset.nav); return; }
+  const cn = t.closest('[data-cancel]');
+  if (cn) { cancelTask(cn.dataset.cancel); return; }
   const tg = t.closest('[data-toggle]');
   if (tg) { togglePlan(tg.dataset.toggle); return; }
   const po = t.closest('[data-plan-open]');
@@ -2398,6 +2586,7 @@ $('#grid').addEventListener('dblclick', e => {
   const c = e.target.closest('[data-date]'); if (!c) return;
   if (view === 'planner') openPlan(null, { kind: 'event', date: c.dataset.date });
   else if (view === 'tasks') openPlan(null, { kind: 'task', date: c.dataset.date });
+  else if (view === 'sleep') openSleep(c.dataset.date);
   else openEditor(null, c.dataset.date);
 });
 
@@ -2415,6 +2604,7 @@ document.addEventListener('keydown', e => {
     if (view === 'planner') openPlan(null, { kind: 'event' });
     else if (view === 'tasks') openPlan(null, { kind: 'task', date: selected });
     else if (view === 'habits') $('[data-hadd] input')?.focus();
+    else if (view === 'sleep') openSleep(ymd(new Date()));
     else openEditor(null, selected);
   }
   if (e.key === '/') { e.preventDefault(); $('#search').focus(); }
@@ -2462,8 +2652,8 @@ function updateBackupInfo() {
 let busy = false;
 async function backup() {
   if (busy) return;
-  const all = await dbAll(), allPlans = await planAll(), allHabits = await habitAll();
-  if (!all.length && !allPlans.length && !allHabits.length) { toast('Nothing to back up yet'); return; }
+  const all = await dbAll(), allPlans = await planAll(), allHabits = await habitAll(), allSleep = await sleepAll();
+  if (!all.length && !allPlans.length && !allHabits.length && !allSleep.length) { toast('Nothing to back up yet'); return; }
   busy = true; toast('Preparing backup…');
   try {
     const JSZip = await loadJSZip();
@@ -2476,7 +2666,7 @@ async function backup() {
         return { id: a.id, name: a.name, type: a.type, size: a.size, path };
       }),
     }));
-    zip.file('journal.json', JSON.stringify({ app: 'journal', version: 1, exported: new Date().toISOString(), entries: meta, plans: allPlans, habits: allHabits }, null, 2));
+    zip.file('journal.json', JSON.stringify({ app: 'journal', version: 1, exported: new Date().toISOString(), entries: meta, plans: allPlans, habits: allHabits, sleep: allSleep }, null, 2));
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -2521,8 +2711,13 @@ async function restore(file) {
         weekly: Array.from({ length: 5 }, (_, i) => (Array.isArray(h.weekly?.[i]) ? h.weekly[i] : [])
           .filter(w => w && typeof w.text === 'string').map(w => ({ id: typeof w.id === 'string' ? w.id : uid(), text: str(w.text, 200), done: !!w.done }))),
       }));
+    const validSleep = (Array.isArray(data.sleep) ? data.sleep : [])
+      .filter(n => n && /^\d{4}-\d{2}-\d{2}$/.test(n.date) && hm(n.bed) && hm(n.wake))
+      .map(n => ({ id: n.date, date: n.date, bed: n.bed, wake: n.wake, quality: Math.max(0, Math.min(5, Math.round(+n.quality) || 0)),
+        notes: str(n.notes, 5000), created: +n.created || Date.now(), updated: +n.updated || Date.now() }));
     const extra = [validPlans.length && `${validPlans.length} planner item${validPlans.length === 1 ? '' : 's'}`,
-      validHabits.length && `${validHabits.length} month${validHabits.length === 1 ? '' : 's'} of habits`].filter(Boolean);
+      validHabits.length && `${validHabits.length} month${validHabits.length === 1 ? '' : 's'} of habits`,
+      validSleep.length && `${validSleep.length} night${validSleep.length === 1 ? '' : 's'} of sleep`].filter(Boolean);
     const what = [`${valid.length} entr${valid.length === 1 ? 'y' : 'ies'}`, ...extra];
     if (!confirm(`Restore ${what.length > 1 ? what.slice(0, -1).join(', ') + ' and ' + what.at(-1) : what[0]} from this backup (made ${made})?\n\n`
       + (dup ? `${dup} already in your journal will be replaced with the backup copy. ` : '')
@@ -2540,13 +2735,15 @@ async function restore(file) {
       await dbPut({
         id: e.id, date: e.date, time: e.time || '', title: e.title || '', body: e.body || '', mood: e.mood || '',
         ...(typeof e.html === 'string' ? { html: e.html } : {}), // sanitized again whenever it is shown
-        attachments, created: e.created || Date.now(), updated: e.updated || Date.now(),
+        attachments, tags: uniqTags(tagsOf(e)), created: e.created || Date.now(), updated: e.updated || Date.now(),
       });
     }
     for (const p of validPlans) {
       await planPut({
         id: p.id, kind: p.kind === 'task' ? 'task' : 'event', title: p.title, date: p.date, start: hm(p.start), end: hm(p.end),
-        color: COLORS.includes(p.color) ? p.color : '', notes: typeof p.notes === 'string' ? p.notes : '', done: !!p.done,
+        color: COLORS.includes(p.color) ? p.color : '', notes: typeof p.notes === 'string' ? p.notes : '', tags: uniqTags(tagsOf(p)),
+        done: p.kind === 'task' && !!p.done && !p.cancelled, cancelled: p.kind === 'task' && !!p.cancelled,
+        doneAt: p.done && Number.isFinite(p.doneAt) ? p.doneAt : null, cancelledAt: p.cancelled && Number.isFinite(p.cancelledAt) ? p.cancelledAt : null,
         allDay: p.kind !== 'task' && !!p.allDay, repeat: p.kind !== 'task' && REPEATS[p.repeat] ? p.repeat : '',
         until: /^\d{4}-\d{2}-\d{2}$/.test(p.until) ? p.until : '',
         skip: Array.isArray(p.skip) ? p.skip.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [],
@@ -2554,6 +2751,8 @@ async function restore(file) {
       });
     }
     plans = await planAll();
+    for (const n of validSleep) await sleepPut(n);
+    nights = await sleepAll();
     for (const h of validHabits) await habitPut(h);
     if (view === 'habits') await loadHabitMonth(hbMonth);
     urls.forEach(u => u.startsWith('blob:') && URL.revokeObjectURL(u)); urls.clear(); attById.clear();
@@ -2605,15 +2804,180 @@ async function runDemo() {
   } catch (err) { console.error(err); toast('Could not load demo data'); }
 }
 
+/* ---------- Sleep tracker: one night per wake-up date ----------
+   { id: 'YYYY-MM-DD' (the morning you woke up), date, bed 'HH:MM', wake 'HH:MM', quality 0–5 (0 = not rated), notes, created, updated } */
+let nights = [];
+const QUALITY = [null, { e: '😫', t: 'Terrible', c: '#d64a6b' }, { e: '😕', t: 'Poor', c: '#e0833f' }, { e: '😐', t: 'OK', c: '#c9962c' }, { e: '🙂', t: 'Good', c: '#5aa469' }, { e: '😴', t: 'Great', c: '#2f9e6e' }];
+const qColor = n => QUALITY[n.quality]?.c || '#5b6fd6';
+const sleepMins = n => (toMin(n.wake) - toMin(n.bed) + 1440) % 1440;     // across midnight
+const bedRel = n => (toMin(n.bed) + 720) % 1440;                           // minutes since noon the day before
+const relTime = r => fmtTime(toHM(((Math.round(r) % 1440) + 2160) % 1440)); // back to a clock time
+const fmtDur = m => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
+const avg = list => list.reduce((a, b) => a + b, 0) / list.length;
+let sleepGoal = +lsGet('lifelog-sleep-goal') || 8; // hours
+let sleepEditing = null, slQ = 0, slQuickQ = 0;
+
+function lastTimes() { // prefill with the most recent night's times
+  const last = [...nights].sort((a, b) => b.date.localeCompare(a.date))[0];
+  return last ? [last.bed, last.wake] : ['23:00', '07:00'];
+}
+const qualityButtons = (cur, attr) => '<span>Quality</span>' + QUALITY.slice(1).map((q, i) =>
+  `<button type="button" ${attr}="${i + 1}" class="${cur === i + 1 ? 'on' : ''}" aria-pressed="${cur === i + 1}" title="${q.t}" aria-label="${q.t}">${q.e}</button>`).join('');
+
+function renderSleep() {
+  const month = `${viewY}-${pad(viewM + 1)}`, dim = new Date(viewY, viewM + 1, 0).getDate(), today = ymd(new Date());
+  $('#slMonth').textContent = new Date(viewY, viewM, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const list = nights.filter(n => n.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
+  $('#slLabel').innerHTML = `Sleep<span class="sub">${nights.length} night${nights.length === 1 ? '' : 's'} logged</span>`;
+
+  // Last night: a summary, or a quick form to log it
+  const last = nights.find(n => n.date === today);
+  if (last) {
+    $('#slLast').innerHTML = `<span>Last night</span><b>${fmtDur(sleepMins(last))}</b><span>${fmtTime(last.bed)} → ${fmtTime(last.wake)}</span>
+      ${last.quality ? `<span class="q" title="${QUALITY[last.quality].t}">${QUALITY[last.quality].e}</span>` : ''}<span class="spacer"></span>
+      <button type="button" data-sl-open="${today}">Edit</button>`;
+  } else if (!$('#slQuick')) { // keep a half-filled form while other things redraw
+    const [b, w] = lastTimes();
+    slQuickQ = 0;
+    $('#slLast').innerHTML = `<form id="slQuick"><b>How did you sleep last night?</b>
+      <label>Bed <input type="time" id="slqBed" value="${b}" required></label>
+      <label>Woke <input type="time" id="slqWake" value="${w}" required></label>
+      <span class="moods" id="slqQual">${qualityButtons(0, 'data-slqq')}</span><span class="spacer"></span>
+      <button type="submit" class="primary">Save</button></form>`;
+  }
+
+  // This month in numbers
+  const durs = list.map(sleepMins), rated = list.filter(n => n.quality);
+  const met = durs.filter(m => m >= sleepGoal * 60).length;
+  const tile = (label, value) => `<div class="sl-tile"><small>${label}</small><b>${value}</b></div>`;
+  $('#slTiles').innerHTML = list.length ? [
+    tile('Average sleep', fmtDur(avg(durs))),
+    tile('Usual bedtime', relTime(avg(list.map(bedRel)))),
+    tile('Usual wake-up', relTime(avg(list.map(n => bedRel(n) + sleepMins(n))))),
+    tile('Quality', rated.length ? `${QUALITY[Math.round(avg(rated.map(n => n.quality)))].e} ${avg(rated.map(n => n.quality)).toFixed(1)}` : '—'),
+    `<div class="sl-tile"><small>Goal ${sleepGoal}h <button type="button" class="edit" id="slGoal" title="Change your sleep goal" aria-label="Change sleep goal">✎</button></small><b>${met} of ${list.length}</b></div>`,
+  ].join('') : '';
+
+  // Chart: one column per night, a bar from bedtime to wake-up (top = evening, bottom = morning)
+  let lo = 540, hi = 1260; // 9 pm – 9 am, widened to fit every night
+  for (const n of list) { lo = Math.min(lo, bedRel(n)); hi = Math.max(hi, bedRel(n) + sleepMins(n)); }
+  lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60;
+  const H = 210, y = r => (r - lo) / (hi - lo) * H, byDay = new Map(list.map(n => [n.date, n]));
+  const step = hi - lo > 960 ? 240 : 120;
+  let grid = '';
+  for (let r = lo; r <= hi; r += step) grid += `<div style="top:${y(r)}px"><span>${relTime(r)}</span></div>`;
+  $('#slChart').innerHTML = `<div class="sl-grid">${grid}</div>` + Array.from({ length: dim }, (_, i) => {
+    const ds = `${month}-${pad(i + 1)}`, n = byDay.get(ds);
+    const tip = parseYmd(ds).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+      + (n ? `: ${fmtDur(sleepMins(n))}, ${fmtTime(n.bed)} → ${fmtTime(n.wake)}${n.quality ? ', ' + QUALITY[n.quality].t.toLowerCase() : ''}` : ': not logged — click to log');
+    return `<button type="button" class="sl-col${ds === today ? ' today' : ''}${ds === selected ? ' sel' : ''}" data-sl-open="${ds}" title="${esc(tip)}" aria-label="${esc(tip)}">
+      ${n ? `<span class="bar" style="top:${y(bedRel(n))}px;height:${Math.max(3, y(bedRel(n) + sleepMins(n)) - y(bedRel(n)))}px;--c:${qColor(n)}"></span>` : ''}<small>${i + 1}</small></button>`;
+  }).join('') + (list.length ? '' : '<div class="sl-empty">No sleep logged this month.<br>Log a night and it shows here as a bar from bedtime to wake-up.</div>');
+  $('#slLegend').innerHTML = QUALITY.slice(1).map(q => `<span><i class="k" style="background:${q.c}"></i>${q.t}</span>`).join('') + '<span><i class="k" style="background:#5b6fd6"></i>Not rated</span>';
+
+  // Every night this month, newest first
+  $('#slList').innerHTML = [...list].reverse().map(n => {
+    const m = sleepMins(n);
+    return `<button type="button" class="sl-row" data-sl-open="${n.date}">
+      <span class="d">${parseYmd(n.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+      <span>${fmtTime(n.bed)} → ${fmtTime(n.wake)}</span>
+      <span class="dur${m < sleepGoal * 60 ? ' short' : ''}">${fmtDur(m)}</span>
+      <span class="nt">${n.quality ? `${QUALITY[n.quality].e} ${QUALITY[n.quality].t}` : ''}${n.notes ? `${n.quality ? ' · ' : ''}${esc(n.notes)}` : ''}</span>
+    </button>`;
+  }).join('');
+}
+
+function openSleep(ds) {
+  sleepEditing = nights.find(n => n.date === ds) || null;
+  const [b, w] = lastTimes();
+  $('#slTitle').textContent = sleepEditing ? 'Edit sleep' : 'Log sleep';
+  $('#slDate').value = ds;
+  $('#slBed').value = sleepEditing?.bed || b;
+  $('#slWake').value = sleepEditing?.wake || w;
+  $('#slNotes').value = sleepEditing?.notes || '';
+  slQ = sleepEditing?.quality || 0;
+  $('#slDel').hidden = !sleepEditing;
+  renderSlDialog();
+  $('#sleepDlg').showModal();
+}
+function renderSlDialog() {
+  $('#slQual').innerHTML = qualityButtons(slQ, 'data-slq');
+  const b = $('#slBed').value, w = $('#slWake').value;
+  $('#slDur').innerHTML = b && w ? `You slept <b>${fmtDur(sleepMins({ bed: b, wake: w }))}</b>` : '';
+}
+['#slBed', '#slWake'].forEach(s => $(s).addEventListener('input', renderSlDialog));
+$('#sleepDlg').addEventListener('click', e => {
+  const q = e.target.closest('[data-slq]');
+  if (q) { slQ = slQ === +q.dataset.slq ? 0 : +q.dataset.slq; renderSlDialog(); }
+});
+
+async function saveNight(n, replacing) {
+  if (!sleepMins(n)) { toast('Bedtime and wake-up can’t be the same time'); return false; }
+  const other = nights.find(x => x.date === n.date && x !== replacing);
+  if (other && !confirm(`You already logged sleep for ${parseYmd(n.date).toLocaleDateString(undefined, { dateStyle: 'medium' })}. Replace it?`)) return false;
+  n = { ...n, id: n.date, created: replacing?.created || other?.created || Date.now(), updated: Date.now() };
+  try {
+    await sleepPut(n);
+    if (replacing && replacing.date !== n.date) await sleepDel(replacing.date); // moved to another date
+  } catch (err) { console.error(err); toast('Could not save — is the LifeLog server up to date? Restart it with ./startApp.sh'); return false; }
+  nights = nights.filter(x => x.date !== n.date && x !== replacing).concat(n);
+  renderCalendar();
+  toast(`Saved · ${fmtDur(sleepMins(n))} of sleep`);
+  return true;
+}
+$('#sleepForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = { date: $('#slDate').value, bed: $('#slBed').value, wake: $('#slWake').value, quality: slQ, notes: $('#slNotes').value.trim() };
+  if (!n.date || !n.bed || !n.wake) { toast('Fill in the date, bedtime and wake-up time'); return; }
+  if (await saveNight(n, sleepEditing)) $('#sleepDlg').close();
+});
+$('#slDel').addEventListener('click', async () => {
+  if (!sleepEditing || !confirm('Delete this night?')) return;
+  await sleepDel(sleepEditing.date);
+  nights = nights.filter(x => x !== sleepEditing);
+  $('#sleepDlg').close();
+  renderCalendar();
+  toast('Night deleted');
+});
+
+const sleepView = $('#sleepView');
+sleepView.addEventListener('click', e => {
+  const o = e.target.closest('[data-sl-open]');
+  if (o) { openSleep(o.dataset.slOpen); return; }
+  const q = e.target.closest('[data-slqq]');
+  if (q) {
+    slQuickQ = slQuickQ === +q.dataset.slqq ? 0 : +q.dataset.slqq;
+    $('#slqQual').innerHTML = qualityButtons(slQuickQ, 'data-slqq');
+    return;
+  }
+  if (e.target.closest('#slGoal')) {
+    const v = prompt('How many hours of sleep do you aim for each night?', sleepGoal);
+    if (v === null) return;
+    const h = Math.round(parseFloat(v) * 4) / 4;
+    if (!(h >= 1 && h <= 16)) { toast('Enter a number of hours between 1 and 16'); return; }
+    sleepGoal = h; lsSet('lifelog-sleep-goal', String(h)); renderSleep();
+  }
+});
+sleepView.addEventListener('submit', async e => {
+  if (e.target.id !== 'slQuick') return;
+  e.preventDefault();
+  const n = { date: ymd(new Date()), bed: $('#slqBed').value, wake: $('#slqWake').value, quality: slQuickQ, notes: '' };
+  if (await saveNight(n, null)) renderSleep();
+});
+const shiftCal = n => { viewM += n; if (viewM < 0) { viewM = 11; viewY--; } if (viewM > 11) { viewM = 0; viewY++; } renderCalendar(); };
+$('#slPrev').onclick = () => shiftCal(-1);
+$('#slNext').onclick = () => shiftCal(1);
+$('#slNew').onclick = () => openSleep(ymd(new Date()));
+
 (async function init() {
   await useServer();
   await importBrowserData();
-  try { entries = await dbAll(); plans = await planAll(); }
+  try { entries = await dbAll(); plans = await planAll(); nights = await sleepAll().catch(err => { console.error(err); return []; }); }
   catch (err) { toast(API ? 'Could not load from the LifeLog server' : 'Could not open local storage'); console.error(err); }
   await runDemo();
   if (['day', 'workweek', 'week'].includes(lsGet('journal-planmode'))) planMode = lsGet('journal-planmode');
   render();
-  if (['planner', 'tasks', 'habits'].includes(lsGet('journal-view'))) setView(lsGet('journal-view'));
+  if (['planner', 'tasks', 'habits', 'sleep'].includes(lsGet('journal-view'))) setView(lsGet('journal-view'));
   updateStorage();
   updateBackupInfo();
 })();

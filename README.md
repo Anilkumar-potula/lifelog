@@ -14,12 +14,13 @@ A private journal, planner, task list and habit tracker in a single web page. Ru
   - Drop tasks onto the grid to schedule them.
   - Repeating events (daily, weekly, monthly, yearly) and all-day events.
   - One-click 🎂 birthday and 💍 anniversary presets, which show the age or years.
-- **Tasks**: a timeline of tasks on the calendar, with filters and overdue flags.
+- **Tasks**: a timeline of tasks on the calendar, with filters and overdue flags. Tasks can be done or cancelled, and a monthly chart shows how many were done, cancelled or left to do each day.
 - **Habits**: a monthly habit tracker.
   - Daily check-ins with goals, progress bars and daily/weekly progress charts.
   - Weekly to-dos and monthly notes.
   - Favourites and drag-to-reorder.
   - A GitHub-style "year at a glance" heatmap per habit, with streaks.
+- **Sleep**: log when you went to bed, when you woke up and how well you slept, from a quick "last night" form or any day on the calendar. Each month shows your average sleep, usual bedtime and wake-up, quality, nights that met your goal, and a chart of every night from bedtime to wake-up.
 - **Tags**: tag journal entries, events and tasks, or type `#words` in an entry or a quick-add task. Search everything at once, and use `#tag` in the search box to filter by tag. A Tags card lists every tag; click one to see everything tagged with it, or rename or remove it everywhere.
 - **Birthdays & anniversaries**: a left-panel card listing the next ones coming up.
 - **Backup & restore**: export everything, including attachments, to a `.zip` and restore it on any device.

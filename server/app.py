@@ -64,6 +64,12 @@ CREATE TABLE IF NOT EXISTS habits (
   doc     TEXT NOT NULL,
   updated INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sleep (
+  id      TEXT PRIMARY KEY,       -- YYYY-MM-DD, the morning you woke up; one night per date
+  date    TEXT NOT NULL,
+  doc     TEXT NOT NULL,          -- bedtime, wake time, quality, notes as JSON
+  updated INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS files (
   id       TEXT PRIMARY KEY,
   entry_id TEXT,                  -- NULL until an entry that uses it is saved
@@ -148,7 +154,7 @@ def health():
 @app.get("/api/stats")
 def stats():
     with connect() as con:
-        counts = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("entries", "plans", "habits", "files")}
+        counts = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("entries", "plans", "habits", "sleep", "files")}
         file_bytes = con.execute("SELECT COALESCE(SUM(size), 0) FROM files").fetchone()[0]
     db_bytes = sum(p.stat().st_size for p in DATA_DIR.glob("lifelog.db*"))
     return {**counts, "bytes": db_bytes + file_bytes, "data_dir": str(DATA_DIR)}
@@ -270,6 +276,35 @@ def delete_plan(plan_id: str):
     check_id(plan_id)
     with connect() as con:
         con.execute("DELETE FROM plans WHERE id = ?", (plan_id,))
+
+
+# ---------- Sleep (one night per wake-up date) ----------
+
+@app.get("/api/sleep")
+def list_sleep():
+    with connect() as con:
+        return [json.loads(r["doc"]) for r in con.execute("SELECT doc FROM sleep ORDER BY date")]
+
+
+@app.put("/api/sleep/{night}", status_code=204)
+def put_sleep(night: str, doc: dict = Body(...)):
+    checked_doc(doc, night)
+    if doc["date"] != night:
+        raise HTTPException(400, "A night's id is its date")
+    with connect() as con:
+        con.execute(
+            "INSERT INTO sleep (id, date, doc, updated) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET doc = excluded.doc, updated = excluded.updated",
+            (night, night, json.dumps(doc), now_ms()),
+        )
+
+
+@app.delete("/api/sleep/{night}", status_code=204)
+def delete_sleep(night: str):
+    if not DATE_RE.match(night):
+        raise HTTPException(400, "Invalid date")
+    with connect() as con:
+        con.execute("DELETE FROM sleep WHERE id = ?", (night,))
 
 
 # ---------- Habits (one document per month) ----------
