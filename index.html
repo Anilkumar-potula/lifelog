@@ -96,7 +96,8 @@
 .ev .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
 .ev .tm { opacity: .85; font-size: 11px; white-space: nowrap; }
 .ev .rz { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; }
-.ev.task { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+.ev.task { --tc: var(--accent); background: color-mix(in srgb, var(--tc) 13%, var(--card)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--tc) 35%, var(--line)); border-left: 4px solid var(--tc); }
+.ev.task .chk { accent-color: var(--tc); }
 .ev.task.done .t { text-decoration: line-through; opacity: .6; }
 .ev .chk { margin: 0; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
 .ev.dragging { opacity: .9; box-shadow: var(--shadow); z-index: 7; cursor: grabbing; pointer-events: none; }
@@ -128,6 +129,8 @@
 .task-item .badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--now); white-space: nowrap; }
 .task-item.overdue { border-color: color-mix(in srgb, var(--now) 45%, var(--line)); }
 .task-item .notes { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-item[style*="--tc"] { border-left: 4px solid var(--tc); } /* a task's colour, after .overdue so it wins */
+.task-item[style*="--tc"] input { accent-color: var(--tc); }
 .dot.done { background: var(--muted); opacity: .6; }
 .dot.late { background: var(--now); }
 #planDlg { width: min(540px, calc(100vw - 32px)); }
@@ -138,6 +141,7 @@
 .swatches { display: flex; gap: 8px; }
 .swatches button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: none; }
 .swatches button.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatches button.none { background: linear-gradient(to top right, transparent 46%, var(--muted) 46% 54%, transparent 54%), var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .chk-row { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 #pEvOpts { align-items: flex-end; }
 #pEvOpts .chk-row { flex-direction: row; padding-bottom: 10px; }
@@ -1300,6 +1304,7 @@ function refreshPlans() {
 /* ---------- Tasks view: every task on a timeline, latest date on top ---------- */
 let taskFilter = 'all'; // all | open | done
 const isOverdue = (t, today) => !t.done && t.date < today;
+const taskWhen = t => t.end ? `${fmtTime(t.start)} – ${fmtTime(t.end)}` : fmtTime(t.start);
 function renderTaskTimeline() {
   const today = ymd(new Date());
   const all = plans.filter(p => p.kind === 'task');
@@ -1328,11 +1333,11 @@ function renderTaskTimeline() {
         aria-label="${esc(d.toLocaleDateString(undefined, { dateStyle: 'full' }))}">
       <div class="tl-date"><span class="tl-dow">${isToday ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</span><span class="tl-num">${d.getDate()}</span></div>
       <div class="tl-items col">
-        ${items.map(t => `<div class="task-item${t.done ? ' done' : ''}${isOverdue(t, today) ? ' overdue' : ''}">
+        ${items.map(t => `<div class="task-item${t.done ? ' done' : ''}${isOverdue(t, today) ? ' overdue' : ''}"${t.color ? ` style="--tc:${t.color}"` : ''}>
             <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
             <span class="tt" data-plan-open="${t.id}">${esc(t.title)}${t.notes ? `<span class="notes">${esc(t.notes)}</span>` : ''}</span>
             ${isOverdue(t, today) ? '<span class="badge">Overdue</span>' : ''}
-            ${t.start ? `<span class="when">${fmtTime(t.start)}</span>` : ''}
+            ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
           </div>`).join('')}
         ${!items.length ? '<div class="tl-empty">Nothing to do yet — add a task above.</div>' : ''}
       </div>
@@ -1464,12 +1469,12 @@ function blocksHTML(ds) {
   flush();
   return items.map(({ p, s, e, c, n }) => {
     const task = p.kind === 'task', h = Math.max((e - s) / 60 * HH, 18), w = 100 / n;
-    const style = `top:${s / 60 * HH}px;height:${h - 2}px;left:calc(${c * w}% + 2px);width:calc(${w}% - 4px);${task ? '' : `background:${p.color || COLORS[0]}`}`;
-    const time = task ? fmtTime(p.start) : `${fmtTime(p.start)} – ${fmtTime(toHM(e))}`;
+    const style = `top:${s / 60 * HH}px;height:${h - 2}px;left:calc(${c * w}% + 2px);width:calc(${w}% - 4px);${task ? (p.color ? `--tc:${p.color}` : '') : `background:${p.color || COLORS[0]}`}`;
+    const time = `${fmtTime(p.start)} – ${fmtTime(toHM(e))}`;
     return `<div class="ev${task ? ' task' : ''}${p.done ? ' done' : ''}" data-plan="${p.id}" data-occ="${ds}" style="${style}" title="${esc(p.title)} · ${time}${p.repeat ? ' · ' + repeatText(p) : ''}">
       <div class="t">${task ? `<input type="checkbox" class="chk" data-toggle="${p.id}" ${p.done ? 'checked' : ''} aria-label="Done">` : ''}<span>${esc(p.title)}</span>${p.repeat ? '<span class="rep" aria-label="Repeats">↻</span>' : ''}</div>
       ${h > 34 ? `<div class="tm">${time}</div>` : ''}
-      ${task ? '' : '<div class="rz" data-rz title="Drag to change the end time"></div>'}
+      <div class="rz" data-rz title="Drag to change the end time"></div>
     </div>`;
   }).join('');
 }
@@ -1491,10 +1496,10 @@ function renderTasks() {
     .sort((a, b) => (a.done - b.done) || (a.start || '99').localeCompare(b.start || '99') || a.created - b.created);
   const open = list.filter(t => !t.done).length;
   $('#tkCount').textContent = list.length ? `${open} to do · ${list.length - open} done` : 'No tasks for this day yet.';
-  $('#tkList').innerHTML = list.map(t => `<li class="task-item${t.done ? ' done' : ''}" draggable="true" data-task="${t.id}">
+  $('#tkList').innerHTML = list.map(t => `<li class="task-item${t.done ? ' done' : ''}" draggable="true" data-task="${t.id}"${t.color ? ` style="--tc:${t.color}"` : ''}>
       <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark “${esc(t.title)}” done">
       <span class="tt" data-plan-open="${t.id}">${esc(t.title)}</span>
-      ${t.start ? `<span class="when">${fmtTime(t.start)}</span>` : ''}
+      ${t.start ? `<span class="when">${taskWhen(t)}</span>` : ''}
     </li>`).join('');
 }
 
@@ -1621,16 +1626,16 @@ function syncKind() {
   const task = pKind === 'task';
   document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('on', b.dataset.kind === pKind));
   $('#pdTitle').textContent = `${planEditing ? 'Edit' : 'New'} ${task ? 'task' : 'event'}`;
-  $('#pStartLbl').textContent = task ? 'Time (optional)' : 'Start';
-  $('#pEndWrap').hidden = task;
-  $('#pColorRow').hidden = task;
+  $('#pStartLbl').textContent = task ? 'Start (optional)' : 'Start';
+  if (!task && !pColor) pColor = COLORS[0]; // events always have a colour; tasks may have none
+  renderSwatches();
   $('#pDoneWrap').hidden = !task;
   syncRepeat();
 }
 function syncRepeat() {
   const ev = pKind === 'event', allDay = ev && $('#pAllDay').checked, r = ev ? $('#pRepeat').value : '';
   $('#pEvOpts').hidden = !ev; $('#pQuick').hidden = !ev || !!planEditing;
-  $('#pStartWrap').hidden = allDay; $('#pEndWrap').hidden = !ev || allDay;
+  $('#pStartWrap').hidden = allDay; $('#pEndWrap').hidden = allDay;
   $('#pUntilWrap').hidden = !r;
   $('#pDateLbl').textContent = r ? 'First date' : 'Date';
   const tmp = { repeat: r, date: $('#pDate').value || planDate, until: $('#pUntil').value };
@@ -1638,13 +1643,13 @@ function syncRepeat() {
   $('#pDelOne').hidden = !(planEditing?.repeat && planOcc);
 }
 function renderSwatches() {
-  $('#pColors').innerHTML = COLORS.map(c => `<button type="button" data-color="${c}" class="${c === pColor ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
+  $('#pColors').innerHTML = (pKind === 'task' ? `<button type="button" data-color="" class="none${pColor ? '' : ' on'}" aria-label="No colour" title="No colour"></button>` : '') + COLORS.map(c => `<button type="button" data-color="${c}" class="${c === pColor ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
 }
 function nextSlot() { const n = new Date(); return toHM(Math.min(23 * 60, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30)); }
 function openPlan(p, d = {}) {
   planEditing = p || null;
   pKind = p ? p.kind : (d.kind || 'event');
-  pColor = p?.color || COLORS[0];
+  pColor = p ? (p.color || (p.kind === 'task' ? '' : COLORS[0])) : (d.kind === 'task' ? '' : COLORS[0]);
   $('#pTitle').value = p?.title || '';
   $('#pDate').value = p?.date || d.date || planDate;
   const start = p ? p.start : (d.start ?? (pKind === 'event' ? nextSlot() : ''));
@@ -1682,9 +1687,9 @@ $('#planDlg').addEventListener('click', e => {
   }
 });
 ['#pAllDay', '#pRepeat', '#pUntil', '#pDate'].forEach(s => $(s).addEventListener('change', syncRepeat));
-$('#pStart').addEventListener('change', () => { // keep the event's length when its start moves
-  if (pKind !== 'event' || !$('#pStart').value) return;
-  const prevLen = planEditing?.start && planEditing?.end ? toMin(planEditing.end) - toMin(planEditing.start) : 60;
+$('#pStart').addEventListener('change', () => { // keep the event's or task's length when its start moves
+  if (!$('#pStart').value) return;
+  const prevLen = planEditing?.start && planEditing?.end ? toMin(planEditing.end) - toMin(planEditing.start) : pKind === 'task' ? 30 : 60;
   if (!$('#pEnd').value || toMin($('#pEnd').value) <= toMin($('#pStart').value)) $('#pEnd').value = toHM(toMin($('#pStart').value) + prevLen);
 });
 $('#planForm').addEventListener('submit', async e => {
@@ -1699,10 +1704,12 @@ $('#planForm').addEventListener('submit', async e => {
   else if (pKind === 'event') {
     if (!start) { toast('Pick a start time'); return; }
     if (!end || toMin(end) <= toMin(start)) end = toHM(toMin(start) + 30);
-  } else end = start ? toHM(toMin(start) + 30) : '';
+  } else if (!start) {
+    if (end) { toast('Pick a start time for the task, or clear the end time'); $('#pStart').focus(); return; }
+  } else if (!end || toMin(end) <= toMin(start)) end = toHM(toMin(start) + 30);
   const p = {
     ...(planEditing || {}), id: planEditing?.id || uid(), kind: pKind, title,
-    date, start, end, color: pKind === 'event' ? pColor : '', allDay, repeat, until,
+    date, start, end, color: pKind === 'event' ? (pColor || COLORS[0]) : pColor, allDay, repeat, until,
     skip: repeat && planEditing?.repeat ? (planEditing.skip || []) : [],
     notes: $('#pNotes').value.trim(), done: pKind === 'task' && $('#pDone').checked, created: planEditing?.created || Date.now(),
   };
