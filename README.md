@@ -61,6 +61,23 @@ This starts the server and opens <http://localhost:8765> in your browser. Press 
 
 The first time the app talks to the server, it offers to copy anything already saved in that browser into the database. The server only listens on this computer and has no sign-in, so don't expose it to a network as it is.
 
+### As a desktop app (macOS)
+
+LifeLog can run like any other app, in its own window with its own icon:
+
+1. Start the server automatically whenever you log in:
+
+   ```bash
+   ./autostart.sh install
+   ```
+
+   It runs quietly in the background and restarts if it ever stops unexpectedly. `./autostart.sh status` shows whether it's running, and `./autostart.sh uninstall` turns it off again. The server's log is in `~/Library/Logs/LifeLog.log`.
+2. Open <http://localhost:8765> and install it:
+   - **Safari**: File → Add to Dock…
+   - **Chrome or Edge**: the install icon at the right of the address bar, or ⋮ → Cast, save and share → Install page as app…
+
+LifeLog then opens from the Dock or Launchpad. Install it from `localhost`, not from GitHub Pages: the GitHub Pages copy keeps its own data in the browser and doesn't see your database.
+
 ### In the browser only
 
 Without the server, for example on GitHub Pages, LifeLog keeps everything in the browser (IndexedDB). Serve the folder with any static web server:
@@ -84,6 +101,7 @@ Add `?demo` to the address (for example <http://localhost:8765/?demo>) to add sa
 | `icon.svg`, `apple-touch-icon.png`, `icon-512.png` | App icons |
 | `manifest.webmanifest` | Name and icons used when the app is installed |
 | `startApp.sh` | Starts the server and opens the app |
+| `autostart.sh` | Starts the server at login on macOS, so LifeLog works as a desktop app |
 | `server/app.py` | The FastAPI server: SQLite storage, attachments and the API |
 | `docs/screenshots/` | The images in this README |
 
