@@ -123,7 +123,10 @@ def file_path(file_id):
 
 def remove_file(con, file_id):
     con.execute("DELETE FROM files WHERE id = ?", (file_id,))
-    file_path(file_id).unlink(missing_ok=True)
+    try:
+        file_path(file_id).unlink(missing_ok=True)
+    except PermissionError:  # Windows: the file is being sent to the browser right now; leave it behind
+        pass
 
 
 def checked_doc(doc, doc_id):

@@ -57,7 +57,7 @@ The server in [`server/`](server/app.py) saves everything to a SQLite database, 
 ./startApp.sh
 ```
 
-This starts the server and opens <http://localhost:8765> in your browser. Press Ctrl+C to stop it. If LifeLog is already running, the script just opens it. You can also start the server yourself with `cd server && uv run app.py`. Each change is saved to `data/lifelog.db`, and attachments go to `data/files/`. Set `LIFELOG_DATA` to keep them somewhere else, or `LIFELOG_PORT` to use another port. API docs are at <http://localhost:8765/api/docs>.
+This starts the server and opens <http://localhost:8765> in your browser. On Windows, double-click `startApp.cmd` instead (install uv with `winget install astral-sh.uv`). Press Ctrl+C to stop it. If LifeLog is already running, the script just opens it. You can also start the server yourself with `cd server && uv run app.py`. Each change is saved to `data/lifelog.db`, and attachments go to `data/files/`. Set `LIFELOG_DATA` to keep them somewhere else, or `LIFELOG_PORT` to use another port. API docs are at <http://localhost:8765/api/docs>.
 
 The first time the app talks to the server, it offers to copy anything already saved in that browser into the database. The server only listens on this computer and has no sign-in, so don't expose it to a network as it is.
 
@@ -77,6 +77,23 @@ LifeLog can run like any other app, in its own window with its own icon:
    - **Chrome or Edge**: the install icon at the right of the address bar, or ⋮ → Cast, save and share → Install page as app…
 
 LifeLog then opens from the Dock or Launchpad. Install it from `localhost`, not from GitHub Pages: the GitHub Pages copy keeps its own data in the browser and doesn't see your database.
+
+### As a desktop app (Windows)
+
+The same works on Windows 10 and 11, with [uv](https://docs.astral.sh/uv/) installed (`winget install astral-sh.uv`):
+
+1. Start the server automatically whenever you sign in. In the LifeLog folder, run:
+
+   ```bat
+   autostart.cmd install
+   ```
+
+   This adds a "LifeLog server" shortcut to your Startup folder and starts the server now, hidden in the background. If it stops unexpectedly, it restarts. `autostart.cmd status` shows whether it's running, and `autostart.cmd uninstall` turns it off again. The server's log is in `%LOCALAPPDATA%\LifeLog\LifeLog.log`.
+2. Open <http://localhost:8765> in Edge or Chrome and install it:
+   - **Edge**: ⋯ → Apps → Install this site as an app
+   - **Chrome**: the install icon at the right of the address bar, or ⋮ → Cast, save and share → Install page as app…
+
+LifeLog then opens from the Start menu and can be pinned to the taskbar. As on macOS, install it from `localhost`, not from GitHub Pages.
 
 ### In the browser only
 
@@ -102,6 +119,8 @@ Add `?demo` to the address (for example <http://localhost:8765/?demo>) to add sa
 | `manifest.webmanifest` | Name and icons used when the app is installed |
 | `startApp.sh` | Starts the server and opens the app |
 | `autostart.sh` | Starts the server at login on macOS, so LifeLog works as a desktop app |
+| `startApp.cmd`, `startApp.ps1` | The Windows version of `startApp.sh` |
+| `autostart.cmd`, `autostart.ps1` | The Windows version of `autostart.sh`: starts the server when you sign in |
 | `server/app.py` | The FastAPI server: SQLite storage, attachments and the API |
 | `docs/screenshots/` | The images in this README |
 
