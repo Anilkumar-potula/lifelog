@@ -2812,8 +2812,11 @@ const qColor = n => QUALITY[n.quality]?.c || '#5b6fd6';
 const sleepMins = n => (toMin(n.wake) - toMin(n.bed) + 1440) % 1440;     // across midnight
 const bedRel = n => (toMin(n.bed) + 720) % 1440;                           // minutes since noon the day before
 const relTime = r => fmtTime(toHM(((Math.round(r) % 1440) + 2160) % 1440)); // back to a clock time
-const fmtDur = m => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
-const avg = list => list.reduce((a, b) => a + b, 0) / list.length;
+const fmtDur = m => (m = Math.round(m), `${Math.floor(m / 60)}h ${pad(m % 60)}m`);
+const median = list => { // the middle value, so one unusual night doesn't skew the month
+  const s = [...list].sort((a, b) => a - b), h = s.length >> 1;
+  return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+};
 let sleepGoal = +lsGet('lifelog-sleep-goal') || 8; // hours
 let sleepEditing = null, slQ = 0, slQuickQ = 0;
 
@@ -2849,12 +2852,12 @@ function renderSleep() {
   // This month in numbers
   const durs = list.map(sleepMins), rated = list.filter(n => n.quality);
   const met = durs.filter(m => m >= sleepGoal * 60).length;
-  const tile = (label, value) => `<div class="sl-tile"><small>${label}</small><b>${value}</b></div>`;
+  const tile = (label, value, hint = '') => `<div class="sl-tile"${hint ? ` title="${hint}"` : ''}><small>${label}</small><b>${value}</b></div>`;
   $('#slTiles').innerHTML = list.length ? [
-    tile('Average sleep', fmtDur(avg(durs))),
-    tile('Usual bedtime', relTime(avg(list.map(bedRel)))),
-    tile('Usual wake-up', relTime(avg(list.map(n => bedRel(n) + sleepMins(n))))),
-    tile('Quality', rated.length ? `${QUALITY[Math.round(avg(rated.map(n => n.quality)))].e} ${avg(rated.map(n => n.quality)).toFixed(1)}` : '—'),
+    tile('Typical sleep', fmtDur(median(durs)), 'Median: half your nights were shorter, half longer'),
+    tile('Usual bedtime', relTime(median(list.map(bedRel)))),
+    tile('Usual wake-up', relTime(median(list.map(n => bedRel(n) + sleepMins(n))))),
+    tile('Quality', rated.length ? (q => `${QUALITY[Math.round(q)].e} ${QUALITY[Math.round(q)].t}`)(median(rated.map(n => n.quality))) : '—'),
     `<div class="sl-tile"><small>Goal ${sleepGoal}h <button type="button" class="edit" id="slGoal" title="Change your sleep goal" aria-label="Change sleep goal">✎</button></small><b>${met} of ${list.length}</b></div>`,
   ].join('') : '';
 
